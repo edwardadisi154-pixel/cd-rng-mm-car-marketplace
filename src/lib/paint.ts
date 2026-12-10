@@ -21,3 +21,6 @@ export function paintFor(colour: string | null | undefined): string {
   for (const [re, hex] of PAINTS) if (re.test(colour)) return hex;
   return DEFAULT_PAINT;
 }
+
+/** Quick-pick colours for the admin form; each name maps to a paint above. */
+export const COLOUR_SWATCHES = ["Black", "White", "Silver", "Grey", "Red", "Blue", "Navy", "Green", "Yellow", "Orange", "Brown", "Purple"];

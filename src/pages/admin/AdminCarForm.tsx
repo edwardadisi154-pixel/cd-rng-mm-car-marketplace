@@ -7,6 +7,8 @@ import type { Car, CarStatus, ListingType } from "../../lib/types";
 import { BODY_TYPES, FEATURES, FUELS, MAKES, TRANSMISSIONS } from "../../lib/options";
 import { carTitle, date, toPence, toPounds, TYPE_LABEL } from "../../lib/format";
 import { scoreTone } from "../../lib/sourcing";
+import { COLOUR_SWATCHES, paintFor } from "../../lib/paint";
+import { Car3DStage } from "../../components/Car3DStage";
 import { Badge, Button, Card, Chips, ErrorBox, Field, Input, Notice, PageHeader, Select, Spinner, Textarea } from "../../components/ui";
 
 interface Form {
@@ -179,11 +181,26 @@ export default function AdminCarForm() {
               <Field label="Fuel"><Select value={f.fuel} onChange={(e) => set("fuel", e.target.value)}><option value="">—</option>{FUELS.map((x) => <option key={x}>{x}</option>)}</Select></Field>
               <Field label="Gearbox"><Select value={f.transmission} onChange={(e) => set("transmission", e.target.value)}><option value="">—</option>{TRANSMISSIONS.map((x) => <option key={x}>{x}</option>)}</Select></Field>
               <Field label="Body"><Select value={f.body_type} onChange={(e) => set("body_type", e.target.value)}><option value="">—</option>{BODY_TYPES.map((x) => <option key={x}>{x}</option>)}</Select></Field>
-              <Field label="Colour"><Input value={f.colour} onChange={(e) => set("colour", e.target.value)} /></Field>
+              <Field label="Colour"><Input placeholder="e.g. Metallic grey" value={f.colour} onChange={(e) => set("colour", e.target.value)} /></Field>
               <Field label="Doors"><Input type="number" min={1} max={9} value={f.doors} onChange={(e) => set("doors", e.target.value)} /></Field>
               <Field label="Seats"><Input type="number" min={1} max={99} value={f.seats} onChange={(e) => set("seats", e.target.value)} /></Field>
             </div>
             <Field label="Location"><Input placeholder="Town" value={f.location} onChange={(e) => set("location", e.target.value)} /></Field>
+          </Card>
+
+          <Card className="space-y-4 p-5">
+            <div>
+              <h2 className="font-bold">3D model</h2>
+              <p className="mt-1 text-sm text-muted">Made automatically from the colour. This is how it will look on the site.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {COLOUR_SWATCHES.map((c) => (
+                <button key={c} type="button" onClick={() => set("colour", c)} title={c} aria-label={c}
+                  className={`size-8 rounded-full border-2 transition ${f.colour.toLowerCase() === c.toLowerCase() ? "border-accent ring-2 ring-accent/40" : "border-line-strong hover:border-dim"}`}
+                  style={{ background: paintFor(c) }} />
+              ))}
+            </div>
+            <Car3DStage colour={f.colour} note={false} className="aspect-[16/9] w-full rounded-xl bg-bg" />
           </Card>
 
           <Card className="space-y-4 p-5">
