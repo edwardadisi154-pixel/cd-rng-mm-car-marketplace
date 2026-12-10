@@ -20,7 +20,7 @@ export default function Account() {
         <div className="space-y-8">
           <section>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-xl font-bold">Car sourcing</h2>
+              <h2 className="headline text-3xl">Car sourcing</h2>
               <ButtonLink to="/sourcing/new" variant="outline">New search</ButtonLink>
             </div>
             {sourcing.loading ? <Spinner /> : sourcing.error ? <ErrorBox>{sourcing.error}</ErrorBox> :
@@ -34,7 +34,7 @@ export default function Account() {
           </section>
           {(guidance.data ?? []).length > 0 && (
             <section>
-              <h2 className="mb-3 text-xl font-bold">Guided purchase</h2>
+              <h2 className="headline mb-3 text-3xl">Guided purchase</h2>
               <div className="space-y-3">{guidance.data!.map((g) => <GuidanceCard key={g.id} g={g} onChange={guidance.reload} />)}</div>
             </section>
           )}

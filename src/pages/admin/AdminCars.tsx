@@ -45,15 +45,15 @@ export default function AdminCars() {
       {cars.loading ? <Spinner /> : cars.error ? <ErrorBox>{cars.error}</ErrorBox> : shown.length === 0 ? (
         <Empty title="No cars yet"><ButtonLink to="/admin/cars/new" className="mt-3">Add your first car</ButtonLink></Empty>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <ul className="divide-y divide-slate-100">
+        <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+          <ul className="divide-y divide-line">
             {shown.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-4 p-3 sm:flex-nowrap">
                 <Link to={`/admin/cars/${c.id}`} className="flex min-w-0 flex-1 items-center gap-3">
                   <CarPhoto src={c.photos[0]} alt={carTitle(c)} className="h-14 w-20 shrink-0 rounded-lg" />
                   <div className="min-w-0">
                     <p className="truncate font-semibold hover:underline">{carTitle(c)}</p>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-dim">
                       {c.listing_type === "hire" ? `${money(c.hire_daily_pence, true)}/day` : money(c.price_pence, true)}
                       {c.seller_type === "private" && " · private seller"}
                     </p>

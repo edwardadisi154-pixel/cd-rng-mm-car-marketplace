@@ -45,10 +45,10 @@ export function RequirementList({ r }: { r: SourcingRequest }) {
     ["Notes", r.notes],
   ];
   return (
-    <dl className="divide-y divide-slate-100 text-sm">
+    <dl className="divide-y divide-line text-sm">
       {rows.filter(([, v]) => v).map(([k, v]) => (
         <div key={k} className="grid grid-cols-[110px_1fr] gap-3 py-2">
-          <dt className="text-slate-500">{k}</dt>
+          <dt className="text-dim">{k}</dt>
           <dd className="whitespace-pre-line font-medium">{v}</dd>
         </div>
       ))}
@@ -58,10 +58,10 @@ export function RequirementList({ r }: { r: SourcingRequest }) {
 
 export function RequestRow({ r, to }: { r: SourcingRequest; to: string }) {
   return (
-    <Link to={to} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 hover:border-slate-300">
+    <Link to={to} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 hover:border-dim">
       <div className="min-w-0">
         <p className="truncate font-semibold">{requirementSummary(r)}</p>
-        <p className="text-sm text-slate-500">Ref {r.payment_reference}</p>
+        <p className="text-sm text-dim">Ref {r.payment_reference}</p>
       </div>
       <SourcingStateBadge r={r} />
     </Link>

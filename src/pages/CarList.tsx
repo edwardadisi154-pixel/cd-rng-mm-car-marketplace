@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { SlidersHorizontal } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { unwrap, useAsync } from "../lib/useAsync";
@@ -19,8 +20,9 @@ export default function CarList({ type }: { type: "sale" | "hire" }) {
     [type],
   );
 
-  const [make, setMake] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
+  const [params] = useSearchParams();
+  const [make, setMake] = useState(params.get("make") ?? "");
+  const [maxPrice, setMaxPrice] = useState((params.get("max") ?? "").replace(/\D/g, ""));
   const [fuel, setFuel] = useState("");
   const [gearbox, setGearbox] = useState("");
   const [body, setBody] = useState("");
@@ -28,7 +30,7 @@ export default function CarList({ type }: { type: "sale" | "hire" }) {
   const [sort, setSort] = useState<Sort>("newest");
   const [showFilters, setShowFilters] = useState(false);
 
-  const makes = useMemo(() => [...new Set((cars.data ?? []).map((c) => c.make))].sort(), [cars.data]);
+  const makes = useMemo(() => [...new Set([...(cars.data ?? []).map((c) => c.make), ...(make ? [make] : [])])].sort(), [cars.data, make]);
 
   const shown = useMemo(() => {
     const max = Number(maxPrice) * 100;
@@ -57,17 +59,18 @@ export default function CarList({ type }: { type: "sale" | "hire" }) {
   return (
     <Container>
       <PageHeader
+        eyebrow={hire ? "Hire" : "Buy"}
         title={hire ? "Cars for hire" : "Cars for sale"}
         intro={hire
           ? "Choose a car, pick your dates and send a booking request. Weekly rates apply automatically for longer hires."
           : "Every car comes with full specs and photos. Send us a question or book a viewing from the car's page."}
       />
 
-      <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4">
+      <div className="mb-6 rounded-2xl border border-line bg-surface p-4">
         <div className="flex gap-3">
           <Input placeholder="Search make, model, colour, town…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
           <button type="button" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-medium md:hidden">
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-line-strong px-3 text-sm font-medium md:hidden">
             <SlidersHorizontal className="size-4" /> Filters
           </button>
         </div>
@@ -114,7 +117,7 @@ export default function CarList({ type }: { type: "sale" | "hire" }) {
         </Empty>
       ) : (
         <>
-          <p className="mb-4 text-sm text-slate-500">{shown.length} {shown.length === 1 ? "car" : "cars"}</p>
+          <p className="mb-4 text-sm text-dim">{shown.length} {shown.length === 1 ? "car" : "cars"}</p>
           <CarGrid>{shown.map((c) => <CarCard key={c.id} car={c} to={`/${hire ? "hire" : "buy"}/${c.id}`} />)}</CarGrid>
         </>
       )}

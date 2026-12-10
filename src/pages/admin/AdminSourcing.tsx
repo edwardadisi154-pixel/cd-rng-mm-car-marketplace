@@ -37,17 +37,17 @@ export default function AdminSourcing() {
         </Select>
       </div>
       {list.loading ? <Spinner /> : list.error ? <ErrorBox>{list.error}</ErrorBox> : shown.length === 0 ? <Empty title="No sourcing requests" /> : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-500">
+            <thead className="border-b border-line text-dim">
               <tr><th className="p-3 font-medium">Customer</th><th className="p-3 font-medium">Looking for</th><th className="p-3 font-medium">Ref</th><th className="p-3 font-medium">Status</th><th className="p-3 text-right font-medium">Matches</th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {shown.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50">
+                <tr key={r.id} className="hover:bg-raised">
                   <td className="p-3">
                     <Link to={`/admin/sourcing/${r.id}`} className="font-semibold hover:underline">{r.profiles?.full_name || r.profiles?.email || "—"}</Link>
-                    <div className="text-xs text-slate-500">{date(r.created_at)}</div>
+                    <div className="text-xs text-dim">{date(r.created_at)}</div>
                   </td>
                   <td className="max-w-xs truncate p-3">{requirementSummary(r)}</td>
                   <td className="p-3 font-mono text-xs">{r.payment_reference}</td>

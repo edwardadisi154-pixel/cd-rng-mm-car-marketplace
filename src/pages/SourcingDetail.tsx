@@ -10,10 +10,10 @@ import { carTitle, date, daysLeft, money, sourcingState } from "../lib/format";
 import { CarCard, CarGrid } from "../components/CarCard";
 import { FeatureList, Gallery, SpecTable } from "../components/CarSpecs";
 import { RequirementList, SourcingStateBadge } from "../components/SourcingBits";
-import { scoreTone } from "../lib/sourcing";
 import { Modal } from "../components/Modal";
+import { ScoreGauge } from "../components/ScoreGauge";
 import { GuidanceCard } from "../components/GuidanceCard";
-import { Badge, Button, Card, Empty, ErrorBox, Field, Spinner, Textarea } from "../components/ui";
+import { Button, Card, Empty, ErrorBox, Field, Spinner, Textarea } from "../components/ui";
 import { Container } from "../components/Layout";
 import NotFound from "./NotFound";
 
@@ -49,14 +49,14 @@ export default function SourcingDetail() {
 
   return (
     <Container>
-      <Link to="/account" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-ink">
+      <Link to="/account" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-fg">
         <ArrowLeft className="size-4" /> My account
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-6">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Your car search</h1>
+            <h1 className="headline text-5xl">Your car search</h1>
             <SourcingStateBadge r={r} />
           </div>
 
@@ -68,8 +68,8 @@ export default function SourcingDetail() {
             <section>
               <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <h2 className="text-xl font-bold">Your matches</h2>
-                  <p className="text-sm text-slate-600">
+                  <h2 className="headline text-3xl">Your matches</h2>
+                  <p className="text-sm text-muted">
                     Cars that fit at least {settings.match_threshold}% of what you asked for. Access until {date(r.access_until)} ({daysLeft(r.access_until)} days).
                   </p>
                 </div>
@@ -85,7 +85,7 @@ export default function SourcingDetail() {
                   <CarGrid narrow>
                     {matches.data!.map((m) => (
                       <CarCard key={m.car.id} car={m.car}
-                        badge={<Badge tone={scoreTone(m.score)}>{m.score}% match</Badge>}
+                        badge={<span className="rounded-xl bg-black/70 px-2 pb-1 pt-1.5 backdrop-blur"><ScoreGauge score={m.score} size={56} /></span>}
                         footer={
                           <div className="flex gap-2">
                             <Button variant="outline" className="flex-1" onClick={() => setViewing(m)}>Details</Button>
@@ -103,7 +103,7 @@ export default function SourcingDetail() {
 
           {(guidance.data ?? []).length > 0 && (
             <section>
-              <h2 className="mb-3 text-xl font-bold">Guided purchase</h2>
+              <h2 className="headline mb-3 text-3xl">Guided purchase</h2>
               <div className="space-y-3">{guidance.data!.map((g) => <GuidanceCard key={g.id} g={g} onChange={guidance.reload} />)}</div>
             </section>
           )}
@@ -125,11 +125,11 @@ export default function SourcingDetail() {
           <div className="space-y-5">
             <Gallery car={viewing.car} />
             <div className="flex flex-wrap items-center gap-3">
-              <p className="text-2xl font-extrabold">{money(viewing.car.price_pence, true)}</p>
-              <Badge tone={scoreTone(viewing.score)}>{viewing.score}% match</Badge>
+              <p className="headline text-4xl text-lime">{money(viewing.car.price_pence, true)}</p>
+              <ScoreGauge score={viewing.score} />
             </div>
             <SpecTable car={viewing.car} />
-            {viewing.car.description && <p className="whitespace-pre-line text-slate-700">{viewing.car.description}</p>}
+            {viewing.car.description && <p className="whitespace-pre-line text-muted">{viewing.car.description}</p>}
             <FeatureList features={viewing.car.features} />
             {!askedAbout.has(viewing.car.id) && (
               <Button onClick={() => { setHelpWith({ car: viewing.car }); setViewing(null); }}>Help me buy this car</Button>
@@ -150,31 +150,31 @@ function PaymentCard({ r, fee, days, instructions, renew }: { r: SourcingRequest
   return (
     <Card className="overflow-hidden">
       <div className="bg-brand-100 px-5 py-4">
-        <h2 className="text-lg font-bold">{renew ? "Your access has ended" : "One step left: payment"}</h2>
-        <p className="text-sm text-slate-700">
+        <h2 className="headline text-3xl">{renew ? "Your access has ended" : "One step left: payment"}</h2>
+        <p className="mt-1 text-sm text-muted">
           {renew ? `Renew for another ${days} days to keep seeing matches.` : `Pay ${money(fee)} to unlock ${days} days of matched cars.`}
         </p>
       </div>
       <div className="space-y-4 p-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <p className="text-sm text-slate-500">Amount</p>
-            <p className="text-2xl font-extrabold">{money(fee)}</p>
+            <p className="text-sm text-dim">Amount</p>
+            <p className="headline text-4xl text-lime">{money(fee)}</p>
           </div>
           <div>
-            <p className="text-sm text-slate-500">Your payment reference</p>
+            <p className="text-sm text-dim">Your payment reference</p>
             <p className="flex items-center gap-2 text-2xl font-extrabold tracking-wider">
               {r.payment_reference}
-              <button type="button" aria-label="Copy reference" className="rounded p-1 text-slate-500 hover:bg-slate-100"
+              <button type="button" aria-label="Copy reference" className="rounded p-1 text-dim hover:bg-raised"
                 onClick={() => { void navigator.clipboard.writeText(r.payment_reference); setCopied(true); }}>
                 <Copy className="size-4" />
               </button>
-              {copied && <span className="text-xs font-medium text-emerald-700">Copied</span>}
+              {copied && <span className="text-xs font-medium text-lime">Copied</span>}
             </p>
           </div>
         </div>
-        {instructions && <p className="whitespace-pre-line rounded-lg bg-slate-50 p-4 text-sm">{instructions}</p>}
-        <p className="text-sm text-slate-600">Your matches appear here as soon as we've confirmed the payment.</p>
+        {instructions && <p className="whitespace-pre-line rounded-lg bg-raised p-4 text-sm">{instructions}</p>}
+        <p className="text-sm text-muted">Your matches appear here as soon as we've confirmed the payment.</p>
       </div>
     </Card>
   );
@@ -201,7 +201,7 @@ function GuidanceForm({ requestId, car, onClose, onSent }: { requestId: string; 
   return (
     <Modal title={car ? "Help me buy this car" : "Ask for help buying"} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted">
           We'll guide you every step of the way: vehicle checks and history, negotiating the price, inspection, paperwork
           and collection. We'll send you a fixed-fee quote first — nothing is charged until you accept it.
         </p>

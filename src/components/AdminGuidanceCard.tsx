@@ -39,17 +39,17 @@ export function AdminGuidanceCard({ g, onSaved, showCustomer = true }: { g: Guid
             {g.car_id ? <Link to={`/admin/cars/${g.car_id}`} className="hover:underline">{g.car_summary}</Link> : (g.car_summary ?? "General help buying a car")}
           </p>
           {showCustomer && g.profiles && (
-            <p className="flex flex-wrap gap-x-4 text-sm text-slate-600">
+            <p className="flex flex-wrap gap-x-4 text-sm text-muted">
               {g.sourcing_request_id ? <Link to={`/admin/sourcing/${g.sourcing_request_id}`} className="font-medium hover:underline">{g.profiles.full_name || "Customer"}</Link> : <span>{g.profiles.full_name}</span>}
               {g.profiles.email && <a href={`mailto:${g.profiles.email}`} className="inline-flex items-center gap-1 hover:underline"><Mail className="size-3.5" />{g.profiles.email}</a>}
               {g.profiles.phone && <a href={`tel:${g.profiles.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1 hover:underline"><Phone className="size-3.5" />{g.profiles.phone}</a>}
             </p>
           )}
-          <p className="text-xs text-slate-500">Requested {date(g.created_at)}{g.fee_pence != null && ` · fee ${money(g.fee_pence)}`}</p>
+          <p className="text-xs text-dim">Requested {date(g.created_at)}{g.fee_pence != null && ` · fee ${money(g.fee_pence)}`}</p>
         </div>
         <GuidanceStatusBadge status={g.status} />
       </div>
-      {g.message && <p className="mt-3 whitespace-pre-line rounded-lg bg-slate-50 p-3 text-sm">{g.message}</p>}
+      {g.message && <p className="mt-3 whitespace-pre-line rounded-lg bg-raised p-3 text-sm">{g.message}</p>}
       <div className="mt-4 grid gap-3 sm:grid-cols-[140px_1fr]">
         <Field label="Fee £"><Input inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} /></Field>
         <Field label="Status">

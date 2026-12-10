@@ -54,11 +54,11 @@ function BookingCard({ b, onSaved }: { b: Row; onSaved: (b: Partial<Row> & { id:
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-semibold">
-            {date(b.start_date)} – {date(b.end_date)} <span className="font-normal text-slate-500">({days} {days === 1 ? "day" : "days"})</span>
+            {date(b.start_date)} – {date(b.end_date)} <span className="font-normal text-dim">({days} {days === 1 ? "day" : "days"})</span>
           </p>
           <p className="text-sm">{b.cars ? <Link to={`/admin/cars/${b.cars.id}`} className="hover:underline">{carTitle(b.cars)}</Link> : "car removed"}</p>
-          <p className="mt-1 text-sm text-slate-600">{b.name}</p>
-          <p className="flex flex-wrap gap-x-4 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-muted">{b.name}</p>
+          <p className="flex flex-wrap gap-x-4 text-sm text-muted">
             <a href={`mailto:${b.email}`} className="inline-flex items-center gap-1 hover:underline"><Mail className="size-3.5" />{b.email}</a>
             {b.phone && <a href={`tel:${b.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1 hover:underline"><Phone className="size-3.5" />{b.phone}</a>}
           </p>
@@ -68,7 +68,7 @@ function BookingCard({ b, onSaved }: { b: Row; onSaved: (b: Partial<Row> & { id:
       {b.message && <p className="mt-3 whitespace-pre-line text-sm">{b.message}</p>}
       <div className="mt-4 flex flex-wrap items-end gap-2">
         <label className="text-sm">
-          <span className="mb-1 block text-slate-600">Price £ {b.quote_pence != null && <span className="text-xs">(estimate was {money(b.quote_pence)})</span>}</span>
+          <span className="mb-1 block text-muted">Price £ {b.quote_pence != null && <span className="text-xs">(estimate was {money(b.quote_pence)})</span>}</span>
           <Input inputMode="decimal" value={quote} onChange={(e) => setQuote(e.target.value)} className="w-32" />
         </label>
         {b.status !== "confirmed" && <Button busy={busy === "confirmed"} onClick={() => save("confirmed")}>Confirm</Button>}

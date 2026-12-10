@@ -46,17 +46,17 @@ export default function SignIn() {
 
   const tab = (m: Mode, label: string) => (
     <button type="button" onClick={() => { setMode(m); setError(null); setInfo(null); }}
-      className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold ${mode === m ? "bg-white shadow-sm" : "text-slate-600"}`}>
+      className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider transition ${mode === m ? "bg-lime text-black" : "text-muted hover:text-fg"}`}>
       {label}
     </button>
   );
 
   return (
     <Container className="max-w-md">
-      <h1 className="text-center text-2xl font-bold">{mode === "signup" ? `Create your ${BRAND} account` : `Sign in to ${BRAND}`}</h1>
-      <p className="mt-1 text-center text-slate-600">You need an account to use car sourcing and track your requests.</p>
+      <h1 className="headline text-center text-5xl">{mode === "signup" ? `Create your ${BRAND} account` : `Sign in to ${BRAND}`}</h1>
+      <p className="mt-3 text-center text-muted">You need an account to use car sourcing and track your requests.</p>
       <Card className="mt-6 p-5">
-        <div className="mb-5 flex gap-1 rounded-xl bg-slate-100 p-1">
+        <div className="mb-6 flex gap-1 rounded-xl border border-line bg-bg p-1">
           {tab("signin", "Sign in")}{tab("signup", "Create account")}{tab("link", "Email link")}
         </div>
         <form onSubmit={submit} className="space-y-3">

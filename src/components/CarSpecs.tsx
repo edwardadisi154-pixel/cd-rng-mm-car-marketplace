@@ -10,16 +10,16 @@ export function Gallery({ car }: { car: Car }) {
   const n = photos.length;
   return (
     <div>
-      <div className="relative overflow-hidden rounded-2xl bg-slate-100">
+      <div className="relative overflow-hidden rounded-2xl bg-raised">
         <CarPhoto src={photos[i]} alt={`${carTitle(car)} — photo ${i + 1} of ${Math.max(n, 1)}`} className="aspect-[16/10] w-full" />
         {n > 1 && (
           <>
             <button type="button" aria-label="Previous photo" onClick={() => setI((i - 1 + n) % n)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow hover:bg-white">
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/70 p-2 shadow hover:bg-black">
               <ChevronLeft className="size-5" />
             </button>
             <button type="button" aria-label="Next photo" onClick={() => setI((i + 1) % n)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow hover:bg-white">
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/70 p-2 shadow hover:bg-black">
               <ChevronRight className="size-5" />
             </button>
             <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white">{i + 1} / {n}</span>
@@ -55,12 +55,12 @@ export function SpecTable({ car }: { car: Car }) {
     ["Seller", car.seller_type === "private" ? "Private seller" : "Dealer"],
   ];
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-xl border border-line bg-surface">
       {/* Each cell draws its own bottom/right border; the negative margins tuck the outer ones under the frame. */}
       <dl className="-mb-px -mr-px grid grid-cols-2 text-sm sm:grid-cols-3">
         {rows.filter(([, v]) => v != null && v !== "").map(([k, v]) => (
-          <div key={k} className="border-b border-r border-slate-200 px-4 py-3">
-            <dt className="text-slate-500">{k}</dt>
+          <div key={k} className="border-b border-r border-line px-4 py-3">
+            <dt className="text-dim">{k}</dt>
             <dd className="font-semibold">{v}</dd>
           </div>
         ))}
@@ -74,7 +74,7 @@ export function FeatureList({ features }: { features: string[] }) {
   return (
     <ul className="grid gap-2 text-sm sm:grid-cols-2">
       {features.map((f) => (
-        <li key={f} className="flex items-center gap-2"><Check className="size-4 text-emerald-600" />{f}</li>
+        <li key={f} className="flex items-center gap-2"><Check className="size-4 text-lime" />{f}</li>
       ))}
     </ul>
   );

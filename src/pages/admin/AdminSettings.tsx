@@ -55,7 +55,7 @@ function SettingsForm({ settings, reload }: { settings: Settings; reload: () => 
         </Card>
         <Card className="space-y-4 p-5">
           <h2 className="font-bold">Contact details</h2>
-          <p className="text-sm text-slate-500">Shown in the site footer.</p>
+          <p className="text-sm text-dim">Shown in the site footer.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
             <Field label="Phone"><Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>

@@ -14,10 +14,10 @@ const items = [
 export default function AdminLayout() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 lg:grid lg:grid-cols-[210px_1fr] lg:gap-8">
-      <nav aria-label="Admin" className="-mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-slate-200 px-4 pb-3 lg:mx-0 lg:mb-0 lg:flex-col lg:border-b-0 lg:px-0">
+      <nav aria-label="Admin" className="-mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-line px-4 pb-3 lg:mx-0 lg:mb-0 lg:flex-col lg:border-b-0 lg:px-0">
         {items.map((i) => (
           <NavLink key={i.to} to={i.to} end={i.end}
-            className={({ isActive }) => `flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${isActive ? "bg-ink text-white" : "text-slate-600 hover:bg-slate-100"}`}>
+            className={({ isActive }) => `flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${isActive ? "bg-lime text-black font-bold" : "text-muted hover:bg-raised hover:text-fg"}`}>
             <i.icon className="size-4" />{i.label}
           </NavLink>
         ))}

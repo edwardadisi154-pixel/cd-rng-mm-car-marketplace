@@ -131,7 +131,7 @@ export default function AdminCarForm() {
 
   return (
     <>
-      <Link to="/admin/cars" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-ink"><ArrowLeft className="size-4" />All cars</Link>
+      <Link to="/admin/cars" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-fg"><ArrowLeft className="size-4" />All cars</Link>
       <PageHeader title={id ? carTitle({ year: Number(f.year), make: f.make, model: f.model, variant: f.variant }) : "Add a car"} />
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         <form onSubmit={submit} className="space-y-5">
@@ -140,9 +140,9 @@ export default function AdminCarForm() {
               <div className="grid gap-2 sm:grid-cols-3">
                 {(Object.keys(TYPE_LABEL) as ListingType[]).map((t) => (
                   <button key={t} type="button" onClick={() => set("listing_type", t)}
-                    className={`rounded-xl border p-3 text-left text-sm ${f.listing_type === t ? "border-ink ring-2 ring-ink" : "border-slate-300"}`}>
+                    className={`rounded-xl border p-3 text-left text-sm ${f.listing_type === t ? "border-lime ring-2 ring-lime" : "border-line-strong"}`}>
                     <span className="block font-semibold">{TYPE_LABEL[t]}</span>
-                    <span className="text-slate-500">
+                    <span className="text-dim">
                       {t === "sale" ? "Public listing; also offered to sourcing customers" : t === "hire" ? "Public hire listing" : "Hidden; only shown to matching sourcing customers"}
                     </span>
                   </button>
@@ -201,19 +201,19 @@ export default function AdminCarForm() {
 
           <Card className="space-y-4 p-5">
             <h2 className="font-bold">Photos</h2>
-            <p className="text-sm text-slate-500">The first photo is the main one. Use the arrows to reorder.</p>
+            <p className="text-sm text-dim">The first photo is the main one. Use the arrows to reorder.</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {f.photos.map((p, i) => (
-                <div key={p} className="group relative overflow-hidden rounded-lg border border-slate-200">
+                <div key={p} className="group relative overflow-hidden rounded-lg border border-line">
                   <img src={p} alt={`Photo ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
                   {i === 0 && <span className="absolute left-1.5 top-1.5"><Badge tone="yellow">Main</Badge></span>}
                   <div className="absolute bottom-1.5 right-1.5 flex gap-1">
-                    {i > 0 && <button type="button" onClick={() => move(i)} aria-label="Move earlier" className="rounded bg-white/90 p-1.5 shadow"><ArrowLeftRight className="size-3.5" /></button>}
-                    <button type="button" onClick={() => set("photos", f.photos.filter((x) => x !== p))} aria-label="Remove photo" className="rounded bg-white/90 p-1.5 text-red-600 shadow"><Trash2 className="size-3.5" /></button>
+                    {i > 0 && <button type="button" onClick={() => move(i)} aria-label="Move earlier" className="rounded bg-black/70 p-1.5 shadow"><ArrowLeftRight className="size-3.5" /></button>}
+                    <button type="button" onClick={() => set("photos", f.photos.filter((x) => x !== p))} aria-label="Remove photo" className="rounded bg-black/70 p-1.5 text-red-600 shadow"><Trash2 className="size-3.5" /></button>
                   </div>
                 </div>
               ))}
-              <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-300 text-sm text-slate-500 hover:border-slate-400">
+              <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line-strong text-sm text-dim hover:border-dim">
                 {uploading ? <Spinner label="Uploading…" /> : <><ImagePlus className="size-6" />Add photos</>}
                 <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
               </label>
@@ -230,7 +230,7 @@ export default function AdminCarForm() {
           {error && <ErrorBox>{error}</ErrorBox>}
           {saved && <Notice>Saved.</Notice>}
           <div className="flex flex-wrap justify-between gap-3">
-            {id ? <Button type="button" variant="ghost" className="text-red-700" onClick={remove}>Delete car</Button> : <span />}
+            {id ? <Button type="button" variant="ghost" className="text-red-400" onClick={remove}>Delete car</Button> : <span />}
             <Button type="submit" busy={busy} disabled={uploading} className="px-8">{id ? "Save changes" : "Add car"}</Button>
           </div>
         </form>
@@ -239,19 +239,19 @@ export default function AdminCarForm() {
           <aside>
             <Card className="p-5 xl:sticky xl:top-20">
               <h2 className="font-bold">Matching sourcing customers</h2>
-              <p className="mt-1 text-sm text-slate-500">Active customers this car fits. It already shows in their matches; you may want to give them a call.</p>
+              <p className="mt-1 text-sm text-dim">Active customers this car fits. It already shows in their matches; you may want to give them a call.</p>
               {matches.loading ? <Spinner /> : (matches.data ?? []).length === 0 ? (
-                <p className="mt-4 text-sm text-slate-500">None right now.</p>
+                <p className="mt-4 text-sm text-dim">None right now.</p>
               ) : (
-                <ul className="mt-3 divide-y divide-slate-100">
+                <ul className="mt-3 divide-y divide-line">
                   {matches.data!.map((m) => (
                     <li key={m.request_id} className="py-2.5 text-sm">
                       <div className="flex items-center justify-between gap-2">
                         <Link to={`/admin/sourcing/${m.request_id}`} className="font-semibold hover:underline">{m.full_name || m.email}</Link>
                         <Badge tone={scoreTone(m.score)}>{m.score}%</Badge>
                       </div>
-                      <p className="text-slate-500">{[m.phone, m.email].filter(Boolean).join(" · ")}</p>
-                      <p className="text-xs text-slate-400">Access until {date(m.access_until)}</p>
+                      <p className="text-dim">{[m.phone, m.email].filter(Boolean).join(" · ")}</p>
+                      <p className="text-xs text-dim">Access until {date(m.access_until)}</p>
                     </li>
                   ))}
                 </ul>

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { X } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { BODY_TYPES, FEATURES, FUELS, MAKES, TRANSMISSIONS } from "../lib/options";
@@ -20,7 +20,8 @@ export default function SourcingForm() {
   const [error, setError] = useState<string | null>(null);
 
   const [budgetMin, setBudgetMin] = useState("");
-  const [budgetMax, setBudgetMax] = useState("");
+  const [params] = useSearchParams();
+  const [budgetMax, setBudgetMax] = useState((params.get("max") ?? "").replace(/\D/g, ""));
   const [makes, setMakes] = useState<string[]>([]);
   const [models, setModels] = useState("");
   const [bodies, setBodies] = useState<string[]>([]);
@@ -108,7 +109,7 @@ export default function SourcingForm() {
             <div className="flex flex-wrap gap-2">
               {makes.map((m) => (
                 <button key={m} type="button" onClick={() => setMakes(makes.filter((x) => x !== m))}
-                  className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1.5 text-sm text-white" aria-label={`Remove ${m}`}>
+                  className="inline-flex items-center gap-1 rounded-full bg-lime px-3.5 py-1.5 text-sm font-medium text-black" aria-label={`Remove ${m}`}>
                   {m}<X className="size-3.5" />
                 </button>
               ))}

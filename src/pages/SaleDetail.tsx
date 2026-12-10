@@ -21,7 +21,7 @@ export default function SaleDetail() {
 
   return (
     <Container>
-      <Link to="/buy" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-ink">
+      <Link to="/buy" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-fg">
         <ArrowLeft className="size-4" /> All cars for sale
       </Link>
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -33,19 +33,20 @@ export default function SaleDetail() {
               {c.status === "sold" && <Badge tone="red">Sold</Badge>}
               {c.seller_type === "private" && <Badge>Private sale</Badge>}
             </div>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{carTitle(c)}</h1>
-            <p className="mt-1 text-3xl font-extrabold">{money(c.price_pence, true)}</p>
+            <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-dim">{c.year} · {c.make}</p>
+            <h1 className="headline mt-1 text-5xl sm:text-6xl">{c.model}{c.variant && <span className="text-muted"> {c.variant}</span>}</h1>
+            <p className="headline mt-3 text-5xl text-lime text-glow">{money(c.price_pence, true)}</p>
           </div>
           <SpecTable car={c} />
           {c.description && (
             <section>
-              <h2 className="mb-2 text-lg font-bold">About this car</h2>
-              <p className="whitespace-pre-line text-slate-700">{c.description}</p>
+              <h2 className="headline mb-3 text-2xl">About this car</h2>
+              <p className="whitespace-pre-line text-muted">{c.description}</p>
             </section>
           )}
           {c.features.length > 0 && (
             <section>
-              <h2 className="mb-3 text-lg font-bold">Features</h2>
+              <h2 className="headline mb-3 text-2xl">Features</h2>
               <FeatureList features={c.features} />
             </section>
           )}
@@ -59,10 +60,10 @@ export default function SaleDetail() {
           ) : (
             <EnquiryForm carId={c.id} title={carTitle(c)} />
           )}
-          <Card className="p-5 text-sm text-slate-600">
-            <p className="font-semibold text-ink">Not quite right?</p>
+          <Card className="p-5 text-sm text-muted">
+            <p className="font-semibold text-fg">Not quite right?</p>
             <p className="mt-1">Tell us what you're after and we'll match you to cars that fit — including ones that aren't listed publicly.</p>
-            <Link to="/sourcing" className="mt-3 inline-block font-semibold text-ink hover:underline">Try car sourcing →</Link>
+            <Link to="/sourcing" className="mt-3 inline-block font-semibold text-fg hover:underline">Try car sourcing →</Link>
           </Card>
         </aside>
       </div>
@@ -94,7 +95,7 @@ function EnquiryForm({ carId, title }: { carId: string; title: string }) {
 
   return (
     <Card className="p-5">
-      <h2 className="text-lg font-bold">Ask about this car</h2>
+      <h2 className="headline text-3xl">Ask about this car</h2>
       <form onSubmit={submit} className="mt-4 space-y-3">
         <Field label="Your name"><Input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></Field>
         <Field label="Email"><Input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></Field>

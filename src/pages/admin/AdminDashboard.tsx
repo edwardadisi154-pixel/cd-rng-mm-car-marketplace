@@ -42,12 +42,12 @@ export default function AdminDashboard() {
   return (
     <>
       <PageHeader title="Overview" />
-      {stats.error && <p className="mb-4 text-sm text-red-700">{stats.error}</p>}
+      {stats.error && <p className="mb-4 text-sm text-red-400">{stats.error}</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {tiles.map((t) => (
           <Link key={t.label} to={t.to}>
             <Card className={`p-5 transition hover:shadow-md ${t.urgent && t.value ? "border-brand-400 bg-brand-50" : ""}`}>
-              <p className="text-sm text-slate-600">{t.label}</p>
+              <p className="text-sm text-muted">{t.label}</p>
               <p className="mt-1 text-3xl font-extrabold">{t.value ?? "–"}</p>
             </Card>
           </Link>

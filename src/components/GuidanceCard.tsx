@@ -21,11 +21,11 @@ export function GuidanceCard({ g, onChange }: { g: GuidanceRequest; onChange: ()
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-semibold">{g.car_summary ?? "General help buying a car"}</p>
-          <p className="text-xs text-slate-500">Requested {date(g.created_at)}</p>
+          <p className="text-xs text-dim">Requested {date(g.created_at)}</p>
         </div>
         <GuidanceStatusBadge status={g.status} />
       </div>
-      {g.message && <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{g.message}</p>}
+      {g.message && <p className="mt-2 whitespace-pre-line text-sm text-muted">{g.message}</p>}
       {g.status === "quoted" && (
         <div className="mt-3 rounded-lg bg-brand-50 p-3">
           <p className="text-sm">Our fixed fee for guiding this purchase: <strong className="text-lg">{money(g.fee_pence)}</strong></p>
@@ -37,7 +37,7 @@ export function GuidanceCard({ g, onChange }: { g: GuidanceRequest; onChange: ()
       )}
       {g.status === "accepted" && <Notice>Thanks — we'll be in touch to arrange payment of {money(g.fee_pence)} and get started.</Notice>}
       {g.status === "new" && (
-        <button type="button" className="mt-2 text-sm text-slate-500 hover:underline" onClick={() => setStatus("cancelled")}>Cancel this request</button>
+        <button type="button" className="mt-2 text-sm text-dim hover:underline" onClick={() => setStatus("cancelled")}>Cancel this request</button>
       )}
       {error && <div className="mt-2"><ErrorBox>{error}</ErrorBox></div>}
     </Card>

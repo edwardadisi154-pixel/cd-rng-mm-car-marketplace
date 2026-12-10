@@ -6,7 +6,7 @@ import { useCar } from "../lib/useCar";
 import { useAuth } from "../lib/auth";
 import { unwrap, useAsync } from "../lib/useAsync";
 import type { Car } from "../lib/types";
-import { carTitle, date, hireDays, hireEstimate, money, todayISO } from "../lib/format";
+import { date, hireDays, hireEstimate, money, todayISO } from "../lib/format";
 import { FeatureList, Gallery, SpecTable } from "../components/CarSpecs";
 import { Button, Card, ErrorBox, Field, Input, Notice, Spinner, Textarea } from "../components/ui";
 import { Container } from "../components/Layout";
@@ -29,30 +29,31 @@ export default function HireDetail() {
 
   return (
     <Container>
-      <Link to="/hire" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-ink">
+      <Link to="/hire" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-fg">
         <ArrowLeft className="size-4" /> All hire cars
       </Link>
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <Gallery car={c} />
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{carTitle(c)}</h1>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-dim">{c.year} · {c.make}</p>
+            <h1 className="headline mt-1 text-5xl sm:text-6xl">{c.model}{c.variant && <span className="text-muted"> {c.variant}</span>}</h1>
             <p className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
-              <span><span className="text-2xl font-extrabold">{money(c.hire_daily_pence, true)}</span> / day</span>
-              {c.hire_weekly_pence && <span><span className="text-2xl font-extrabold">{money(c.hire_weekly_pence, true)}</span> / week</span>}
+              <span><span className="headline text-4xl text-lime">{money(c.hire_daily_pence, true)}</span> / day</span>
+              {c.hire_weekly_pence && <span><span className="headline text-4xl text-lime">{money(c.hire_weekly_pence, true)}</span> / week</span>}
             </p>
-            {c.hire_deposit_pence ? <p className="mt-1 text-sm text-slate-600">Refundable deposit: {money(c.hire_deposit_pence, true)}</p> : null}
+            {c.hire_deposit_pence ? <p className="mt-1 text-sm text-muted">Refundable deposit: {money(c.hire_deposit_pence, true)}</p> : null}
           </div>
           <SpecTable car={{ ...c, mileage: null }} />
           {c.description && (
             <section>
-              <h2 className="mb-2 text-lg font-bold">About this car</h2>
-              <p className="whitespace-pre-line text-slate-700">{c.description}</p>
+              <h2 className="headline mb-3 text-2xl">About this car</h2>
+              <p className="whitespace-pre-line text-muted">{c.description}</p>
             </section>
           )}
           {c.features.length > 0 && (
             <section>
-              <h2 className="mb-3 text-lg font-bold">Features</h2>
+              <h2 className="headline mb-3 text-2xl">Features</h2>
               <FeatureList features={c.features} />
             </section>
           )}
@@ -62,7 +63,7 @@ export default function HireDetail() {
           {(booked.data ?? []).length > 0 && (
             <Card className="p-5 text-sm">
               <p className="flex items-center gap-2 font-semibold"><CalendarX className="size-4" />Already booked</p>
-              <ul className="mt-2 space-y-1 text-slate-600">
+              <ul className="mt-2 space-y-1 text-muted">
                 {booked.data!.map((b) => <li key={b.start_date}>{date(b.start_date)} – {date(b.end_date)}</li>)}
               </ul>
             </Card>
@@ -122,14 +123,14 @@ function BookingForm({ car, booked }: { car: Car; booked: Booked[] }) {
 
   return (
     <Card className="p-5">
-      <h2 className="text-lg font-bold">Request a booking</h2>
+      <h2 className="headline text-3xl">Book it</h2>
       <form onSubmit={submit} className="mt-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Pick-up"><Input required type="date" min={today} value={start} onChange={(e) => { setStart(e.target.value); if (end && e.target.value > end) setEnd(e.target.value); }} /></Field>
           <Field label="Return"><Input required type="date" min={start || today} value={end} onChange={(e) => setEnd(e.target.value)} /></Field>
         </div>
         {days > 0 && (
-          <div className={`rounded-lg px-3 py-2 text-sm ${clash ? "bg-red-50 text-red-800" : "bg-slate-50"}`}>
+          <div className={`rounded-lg px-3 py-2 text-sm ${clash ? "bg-red-500/10 text-red-300" : "bg-raised"}`}>
             {clash ? "Those dates overlap an existing booking." : (
               <>{days} {days === 1 ? "day" : "days"} · estimated <strong>{money(estimate)}</strong>
                 {car.hire_deposit_pence ? <> + {money(car.hire_deposit_pence, true)} deposit</> : null}</>
@@ -142,7 +143,7 @@ function BookingForm({ car, booked }: { car: Car; booked: Booked[] }) {
         <Field label="Anything else? (optional)"><Textarea rows={3} value={message} onChange={(e) => setMessage(e.target.value)} /></Field>
         {error && <ErrorBox>{error}</ErrorBox>}
         <Button type="submit" busy={busy} disabled={clash} className="w-full">Send booking request</Button>
-        <p className="text-xs text-slate-500">No payment now. We'll confirm before anything is charged.</p>
+        <p className="text-xs text-dim">No payment now. We'll confirm before anything is charged.</p>
       </form>
     </Card>
   );

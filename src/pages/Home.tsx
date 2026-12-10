@@ -1,105 +1,204 @@
-import { Link } from "react-router";
-import { ArrowRight, CalendarDays, ClipboardList, Search, Tag, UserRoundCheck } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router";
+import { ArrowRight, ArrowUpRight, CalendarDays, Search, Tag } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { unwrap, useAsync } from "../lib/useAsync";
 import type { Car } from "../lib/types";
 import { useSettings } from "../lib/settings";
 import { money } from "../lib/format";
-import { TAGLINE } from "../lib/config";
+import { MAKES } from "../lib/options";
 import { CarCard, CarGrid } from "../components/CarCard";
-import { ButtonLink } from "../components/ui";
-import { Container } from "../components/Layout";
+import { CarSilhouette } from "../components/CarSilhouette";
+import { ScoreGauge } from "../components/ScoreGauge";
+import { ButtonLink, Eyebrow } from "../components/ui";
+
+type Tab = "buy" | "hire" | "source";
 
 export default function Home() {
   const { settings } = useSettings();
   const latest = useAsync(
     async () => unwrap(await supabase.from("cars").select("*").eq("listing_type", "sale").eq("status", "available")
-      .order("created_at", { ascending: false }).limit(3)) as Car[],
+      .order("created_at", { ascending: false }).limit(6)) as Car[],
     [],
   );
+  const heroPhoto = latest.data?.find((c) => c.photos.length)?.photos[0];
+  const fee = money(settings.sourcing_fee_pence);
 
-  const services = [
-    {
-      icon: Tag, title: "Cars for sale", to: "/buy",
-      text: "Browse checked cars with clear prices, full specs and photos. Ask a question or arrange a viewing in a couple of taps.",
-      cta: "Browse cars",
-    },
-    {
-      icon: CalendarDays, title: "Cars for hire", to: "/hire",
-      text: "Need a car for a day, a week or longer? Pick your dates, see the price, and send a booking request.",
-      cta: "See hire cars",
-    },
-    {
-      icon: Search, title: "Car sourcing", to: "/sourcing",
-      text: `Tell us exactly what you want. For ${money(settings.sourcing_fee_pence)} you get ${settings.sourcing_days} days of cars matched to your needs — only ones that fit at least ${settings.match_threshold}%.`,
-      cta: "Start sourcing",
-    },
+  const ticker = [
+    `${settings.match_threshold}% match or nothing`, `${fee} for ${settings.sourcing_days} days`, "Private sales you won't see elsewhere",
+    "Hire by the day or week", "Guided purchase, fixed fee", "No wading through ads that don't fit",
   ];
 
   return (
     <>
-      <section className="bg-ink text-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
-          <p className="text-sm font-semibold uppercase tracking-widest text-brand-400">Buy · Hire · Source</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl">{TAGLINE}</h1>
-          <p className="mt-5 max-w-xl text-lg text-slate-300">
-            One place for your next car: buy from our stock, hire by the day or week, or let us find the one that fits your
-            budget and your list — then guide you through buying it.
+      {/* ---------- Hero ---------- */}
+      <section className="relative isolate overflow-hidden border-b border-line">
+        {heroPhoto ? (
+          <>
+            <img src={heroPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover opacity-40" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-bg via-bg/85 to-bg/30" />
+          </>
+        ) : (
+          <>
+            <div className="bg-grid absolute inset-0 -z-20" />
+            <div className="absolute -right-40 top-10 -z-10 size-[640px] rounded-full bg-lime/15 blur-[140px]" />
+            <CarSilhouette className="absolute -right-24 bottom-6 -z-10 hidden w-[720px] text-white/[0.07] lg:block" />
+          </>
+        )}
+        {/* speed streaks */}
+        <div aria-hidden className="absolute inset-y-0 right-0 -z-10 hidden w-1/2 lg:block">
+          {[18, 34, 52, 70, 84].map((t, i) => (
+            <span key={t} className="absolute right-0 h-px bg-gradient-to-l from-lime/60 to-transparent" style={{ top: `${t}%`, width: `${40 + i * 12}%` }} />
+          ))}
+        </div>
+
+        <div className="mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 sm:pb-24 sm:pt-24">
+          <Eyebrow>Buy · Hire · Source</Eyebrow>
+          <h1 className="headline mt-5 max-w-4xl text-[15vw] sm:text-8xl lg:text-9xl">
+            Drive <span className="text-outline">what</span><br />
+            <span className="text-lime text-glow">you want.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-muted">
+            Buy from our stock, hire by the day or week, or tell us exactly what you're after and we'll match you to it —
+            then guide you all the way to the keys.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink to="/buy" className="px-6 py-3 text-base">Browse cars for sale</ButtonLink>
-            <ButtonLink to="/sourcing" variant="inverse" className="px-6 py-3 text-base">
-              Find me a car
-            </ButtonLink>
-          </div>
+          <QuickSearch />
         </div>
       </section>
 
-      <Container>
-        <div className="grid gap-5 md:grid-cols-3">
-          {services.map((s) => (
-            <Link key={s.to} to={s.to} className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg">
-              <span className="grid size-11 place-items-center rounded-xl bg-brand-100 text-ink"><s.icon className="size-5" /></span>
-              <h2 className="mt-4 text-lg font-bold">{s.title}</h2>
-              <p className="mt-2 flex-1 text-slate-600">{s.text}</p>
-              <span className="mt-5 inline-flex items-center gap-1 font-semibold">
+      {/* ---------- Ticker ---------- */}
+      <div className="overflow-hidden border-b border-line bg-lime py-3 text-black" aria-hidden>
+        <div className="flex w-max animate-ticker gap-10">
+          {[...ticker, ...ticker].map((t, i) => (
+            <span key={i} className="headline flex items-center gap-10 whitespace-nowrap text-xl">{t}<span>✦</span></span>
+          ))}
+        </div>
+      </div>
+
+      {/* ---------- Services ---------- */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <div className="grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3">
+          {[
+            { n: "01", icon: Tag, title: "Buy", to: "/buy", text: "Checked cars, honest prices, full specs. Ask a question or book a viewing in two taps.", cta: "Browse stock" },
+            { n: "02", icon: CalendarDays, title: "Hire", to: "/hire", text: "A day, a week or longer. Pick your dates, see the price, send the request.", cta: "See hire cars" },
+            { n: "03", icon: Search, title: "Source", to: "/sourcing", text: `Tell us the car you want. ${fee} gets you ${settings.sourcing_days} days of cars that fit at least ${settings.match_threshold}%.`, cta: "Find my car" },
+          ].map((s) => (
+            <Link key={s.n} to={s.to} className="group relative flex min-h-[320px] flex-col bg-surface p-8 transition hover:bg-raised">
+              <span className="headline text-7xl text-white/5 transition group-hover:text-lime/20">{s.n}</span>
+              <s.icon className="mt-6 size-7 text-lime" />
+              <h2 className="headline mt-3 text-4xl">{s.title}</h2>
+              <p className="mt-3 flex-1 text-muted">{s.text}</p>
+              <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-fg group-hover:text-lime">
                 {s.cta} <ArrowRight className="size-4 transition group-hover:translate-x-1" />
               </span>
             </Link>
           ))}
         </div>
-      </Container>
-
-      <section className="border-y border-slate-200 bg-white">
-        <Container>
-          <h2 className="text-2xl font-bold tracking-tight">How car sourcing works</h2>
-          <ol className="mt-6 grid gap-6 md:grid-cols-3">
-            {[
-              { icon: ClipboardList, t: "Tell us what you need", d: "Budget, make, body type, fuel, gearbox, mileage, must-have features — as much or as little as you like." },
-              { icon: Search, t: `Get matched for ${settings.sourcing_days} days`, d: `Pay ${money(settings.sourcing_fee_pence)} once. Every car we have, including private sales, is scored against your list. You see the ones that fit at least ${settings.match_threshold}%, as soon as they come in.` },
-              { icon: UserRoundCheck, t: "We guide you to the keys", d: "Found the one? Ask us to handle it: checks, history, negotiating, paperwork. We quote a fixed fee before we start." },
-            ].map((s, i) => (
-              <li key={s.t} className="flex gap-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink font-bold text-brand-400">{i + 1}</span>
-                <div>
-                  <h3 className="flex items-center gap-2 font-semibold"><s.icon className="size-4" />{s.t}</h3>
-                  <p className="mt-1 text-slate-600">{s.d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Container>
       </section>
 
-      {latest.data && latest.data.length > 0 && (
-        <Container>
-          <div className="mb-5 flex items-end justify-between">
-            <h2 className="text-2xl font-bold tracking-tight">Just arrived</h2>
-            <Link to="/buy" className="font-semibold hover:underline">See all cars</Link>
+      {/* ---------- Sourcing pitch ---------- */}
+      <section className="relative overflow-hidden border-y border-line bg-surface">
+        <div className="absolute -left-32 top-1/2 size-[480px] -translate-y-1/2 rounded-full bg-lime/10 blur-[120px]" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
+          <div>
+            <Eyebrow>Car sourcing</Eyebrow>
+            <h2 className="headline mt-4 text-5xl sm:text-6xl">
+              {settings.match_threshold}% match<br /><span className="text-lime">or nothing.</span>
+            </h2>
+            <p className="mt-5 max-w-lg text-muted">
+              Every car we hold — including private sales that are never advertised — is scored against your wish list.
+              You only see the ones that genuinely fit. Found the one? We'll handle the checks, the haggling and the paperwork.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <ButtonLink to="/sourcing" className="px-6 py-3.5">Start for {fee}</ButtonLink>
+              <span className="text-sm text-dim">{settings.sourcing_days} days · unlimited matches</span>
+            </div>
           </div>
-          <CarGrid>{latest.data.map((c) => <CarCard key={c.id} car={c} to={`/buy/${c.id}`} />)}</CarGrid>
-        </Container>
+          <div className="space-y-3">
+            {[
+              { s: 100, t: "2020 Volkswagen Golf 1.5 TSI", d: "Exactly what you asked for" },
+              { s: 92, t: "2021 Volkswagen Golf 1.0 TSI", d: "Private sale · £500 over budget" },
+              { s: 85, t: "2019 Seat Leon FR", d: "Different make, ticks everything else" },
+            ].map((m, i) => (
+              <div key={m.t} className="flex items-center gap-5 rounded-2xl border border-line bg-bg/70 p-4 backdrop-blur" style={{ marginLeft: `${i * 24}px` }}>
+                <ScoreGauge score={m.s} />
+                <div>
+                  <p className="font-semibold">{m.t}</p>
+                  <p className="text-sm text-dim">{m.d}</p>
+                </div>
+              </div>
+            ))}
+            <p className="pl-1 text-xs text-dim">Example matches</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Latest ---------- */}
+      {latest.data && latest.data.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+          <div className="mb-8 flex items-end justify-between gap-4">
+            <div>
+              <Eyebrow>Fresh in</Eyebrow>
+              <h2 className="headline mt-3 text-5xl">Just arrived</h2>
+            </div>
+            <Link to="/buy" className="inline-flex items-center gap-1 text-sm font-bold uppercase tracking-wider hover:text-lime">
+              All cars <ArrowUpRight className="size-4" />
+            </Link>
+          </div>
+          <CarGrid>{latest.data.slice(0, 3).map((c) => <CarCard key={c.id} car={c} to={`/buy/${c.id}`} />)}</CarGrid>
+        </section>
       )}
     </>
+  );
+}
+
+function QuickSearch() {
+  const navigate = useNavigate();
+  const [tab, setTab] = useState<Tab>("buy");
+  const [make, setMake] = useState("");
+  const [max, setMax] = useState("");
+
+  function go(e: FormEvent) {
+    e.preventDefault();
+    const q = new URLSearchParams();
+    if (tab !== "source" && make) q.set("make", make);
+    if (max) q.set("max", max);
+    const path = tab === "buy" ? "/buy" : tab === "hire" ? "/hire" : "/sourcing/new";
+    navigate(`${path}${q.size ? `?${q}` : ""}`);
+  }
+
+  const tabs: [Tab, string][] = [["buy", "Buy"], ["hire", "Hire"], ["source", "Find me one"]];
+
+  return (
+    <form onSubmit={go} className="mt-10 max-w-3xl rounded-2xl border border-white/10 bg-surface/80 p-2 shadow-2xl backdrop-blur-xl">
+      <div className="flex gap-1 p-1" role="tablist" aria-label="What would you like to do?">
+        {tabs.map(([t, l]) => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+            className={`rounded-lg px-4 py-2 text-sm font-bold uppercase tracking-wider transition ${tab === t ? "bg-lime text-black" : "text-muted hover:text-fg"}`}>
+            {l}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-2 p-1 sm:grid-cols-[1fr_1fr_auto]">
+        {tab !== "source" ? (
+          <select value={make} onChange={(e) => setMake(e.target.value)} aria-label="Make"
+            className="rounded-xl border border-line-strong bg-bg px-4 py-3.5 text-fg focus:border-lime focus:outline-none">
+            <option value="">Any make</option>
+            {MAKES.map((m) => <option key={m}>{m}</option>)}
+          </select>
+        ) : (
+          <div className="flex items-center rounded-xl border border-line-strong bg-bg px-4 py-3.5 text-sm text-muted">Tell us the rest on the next page</div>
+        )}
+        <div className="relative">
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-dim">£</span>
+          <input inputMode="numeric" value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, ""))}
+            placeholder={tab === "hire" ? "Max per day" : tab === "source" ? "Your budget" : "Max price"} aria-label="Maximum price"
+            className="w-full rounded-xl border border-line-strong bg-bg py-3.5 pl-8 pr-4 text-fg placeholder:text-dim focus:border-lime focus:outline-none" />
+        </div>
+        <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-lime px-7 py-3.5 font-bold uppercase tracking-wider text-black transition hover:glow">
+          <Search className="size-4" />{tab === "source" ? "Start" : "Search"}
+        </button>
+      </div>
+    </form>
   );
 }

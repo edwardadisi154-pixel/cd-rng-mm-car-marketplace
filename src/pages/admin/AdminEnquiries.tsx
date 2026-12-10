@@ -39,11 +39,11 @@ export default function AdminEnquiries() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold">{e.name}</p>
-                  <p className="flex flex-wrap gap-x-4 text-sm text-slate-600">
+                  <p className="flex flex-wrap gap-x-4 text-sm text-muted">
                     <a href={`mailto:${e.email}`} className="inline-flex items-center gap-1 hover:underline"><Mail className="size-3.5" />{e.email}</a>
                     {e.phone && <a href={`tel:${e.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1 hover:underline"><Phone className="size-3.5" />{e.phone}</a>}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-dim">
                     {date(e.created_at)} · {e.cars ? <Link to={`/admin/cars/${e.cars.id}`} className="hover:underline">{carTitle(e.cars)}</Link> : "car removed"}
                   </p>
                 </div>

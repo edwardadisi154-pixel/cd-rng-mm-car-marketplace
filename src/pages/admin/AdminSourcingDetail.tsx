@@ -48,7 +48,7 @@ export default function AdminSourcingDetail() {
 
   return (
     <>
-      <Link to="/admin/sourcing" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-ink"><ArrowLeft className="size-4" />All sourcing customers</Link>
+      <Link to="/admin/sourcing" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-fg"><ArrowLeft className="size-4" />All sourcing customers</Link>
       <PageHeader title={r.profiles?.full_name || r.profiles?.email || "Customer"} actions={<SourcingStateBadge r={r} />} />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
@@ -58,23 +58,23 @@ export default function AdminSourcingDetail() {
               <h2 className="text-lg font-bold">Matching cars</h2>
               <label className="flex items-center gap-3 text-sm">
                 Show from
-                <input type="range" min={40} max={100} step={5} value={cutoff} onChange={(e) => setMinScore(Number(e.target.value))} className="accent-ink" />
+                <input type="range" min={40} max={100} step={5} value={cutoff} onChange={(e) => setMinScore(Number(e.target.value))} className="accent-lime" />
                 <span className="w-10 font-semibold">{cutoff}%</span>
               </label>
             </div>
-            <p className="mb-3 text-sm text-slate-500">
+            <p className="mb-3 text-sm text-dim">
               The customer sees cars at {settings.match_threshold}% or above{state !== "active" && " once their access is active"}. Lower the slider to see near-misses worth suggesting.
             </p>
             {matches.loading ? <Spinner /> : matches.error ? <ErrorBox>{matches.error}</ErrorBox> : (matches.data ?? []).length === 0 ? (
-              <Card className="p-5 text-sm text-slate-500">No cars at {cutoff}% or above.</Card>
+              <Card className="p-5 text-sm text-dim">No cars at {cutoff}% or above.</Card>
             ) : (
-              <Card className="divide-y divide-slate-100">
+              <Card className="divide-y divide-line">
                 {matches.data!.map((m) => (
-                  <Link key={m.car.id} to={`/admin/cars/${m.car.id}`} className="flex items-center gap-3 p-3 hover:bg-slate-50">
+                  <Link key={m.car.id} to={`/admin/cars/${m.car.id}`} className="flex items-center gap-3 p-3 hover:bg-raised">
                     <CarPhoto src={m.car.photos[0]} alt={carTitle(m.car)} className="h-12 w-16 shrink-0 rounded-lg" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{carTitle(m.car)}</p>
-                      <p className="text-sm text-slate-500">{money(m.car.price_pence, true)} · {m.car.listing_type === "sourcing" ? "sourcing only" : "for sale"}{m.car.seller_type === "private" && " · private"}</p>
+                      <p className="text-sm text-dim">{money(m.car.price_pence, true)} · {m.car.listing_type === "sourcing" ? "sourcing only" : "for sale"}{m.car.seller_type === "private" && " · private"}</p>
                     </div>
                     <Badge tone={m.score >= settings.match_threshold ? scoreTone(m.score) : "slate"}>{m.score}%</Badge>
                   </Link>
@@ -105,12 +105,12 @@ export default function AdminSourcingDetail() {
             {r.access_until && <p>Access until {date(r.access_until)}{state === "active" && ` (${daysLeft(r.access_until)} days left)`}</p>}
             <div className="flex items-end gap-2 pt-1">
               <label className="flex-1">
-                <span className="mb-1 block text-slate-600">Amount received £</span>
+                <span className="mb-1 block text-muted">Amount received £</span>
                 <Input inputMode="decimal" placeholder={toPounds(settings.sourcing_fee_pence)} value={amount} onChange={(e) => setAmount(e.target.value)} />
               </label>
               <Button busy={busy} onClick={recordPayment}>{state === "active" ? `Extend ${settings.sourcing_days} days` : "Record payment"}</Button>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-dim">
               {state === "active" ? `Adds ${settings.sourcing_days} days to the current end date.` : `Switches on ${settings.sourcing_days} days of access from today.`}
             </p>
             <Button variant="ghost" busy={busy} onClick={() => setClosed(!r.closed)} className="px-0">{r.closed ? "Reopen this search" : "Close this search"}</Button>
