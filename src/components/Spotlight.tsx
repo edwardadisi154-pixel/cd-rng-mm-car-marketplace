@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Car } from "../lib/types";
 import { carTitle, miles, money } from "../lib/format";
@@ -9,6 +9,7 @@ import { CarPhoto } from "./CarPhoto";
 /** One car at a time, big: its 360° spin if we've shot one, otherwise its main photo, with arrows to step through the line-up and a link to its full page. */
 export function Spotlight({ cars, hire }: { cars: Car[]; hire: boolean }) {
   const [i, setI] = useState(0);
+  const navigate = useNavigate();
   if (cars.length === 0) return null;
   const idx = i % cars.length;
   const c = cars[idx];
@@ -27,7 +28,7 @@ export function Spotlight({ cars, hire }: { cars: Car[]; hire: boolean }) {
   return (
     <div className="grid overflow-hidden rounded-3xl border border-line bg-surface lg:grid-cols-[1fr_360px]">
       {c.spin_photos?.length > 1 ? (
-        <Spin360 key={c.id} frames={c.spin_photos} alt={carTitle(c)} className="aspect-[16/10] w-full" />
+        <Spin360 key={c.id} frames={c.spin_photos} alt={carTitle(c)} className="aspect-[16/10] w-full" onTap={() => navigate(to)} />
       ) : (
         <Link to={to} className="block overflow-hidden">
           <CarPhoto src={c.photos[0]} alt={carTitle(c)} className="aspect-[16/10] w-full transition duration-500 hover:scale-105" />

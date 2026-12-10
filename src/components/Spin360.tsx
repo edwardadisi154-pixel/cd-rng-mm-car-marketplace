@@ -5,8 +5,10 @@ import { Loader2, Rotate3d } from "lucide-react";
  * A 360° view of the real car built from photos taken while walking round it.
  * Drag (or swipe, or use the arrow keys) to turn it; it turns slowly on its own until someone touches it.
  */
-export function Spin360({ frames, alt, className = "", children }: {
+export function Spin360({ frames, alt, className = "", onTap, children }: {
   frames: string[];
+  /** Called on a click or tap that wasn't a drag. */
+  onTap?: () => void;
   alt: string;
   className?: string;
   children?: ReactNode;
@@ -16,7 +18,7 @@ export function Spin360({ frames, alt, className = "", children }: {
   const [frame, setFrame] = useState(0);
   const [loaded, setLoaded] = useState(0);
   const [touched, setTouched] = useState(false);
-  const drag = useRef<{ x: number; frame: number } | null>(null);
+  const drag = useRef<{ x: number; frame: number; moved: boolean } | null>(null);
   const idleTimer = useRef<number | undefined>(undefined);
   const ready = loaded >= n;
   const shown = n ? frame % n : 0; // the frame list can change under us (admin preview)
@@ -80,22 +82,28 @@ export function Spin360({ frames, alt, className = "", children }: {
   };
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (n < 2) return;
+    if (n < 2 && !onTap) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, frame: shown };
+    drag.current = { x: e.clientX, frame: shown, moved: false };
     takeOver();
   };
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!drag.current || !box.current) return;
+    if (Math.abs(e.clientX - drag.current.x) > 6) drag.current.moved = true;
     // Dragging across the whole width turns the car about once.
     const perFrame = box.current.clientWidth / n;
     const moved = Math.round((e.clientX - drag.current.x) / perFrame);
     setFrame((((drag.current.frame - moved) % n) + n) % n);
     takeOver();
   };
-  const onUp = () => { drag.current = null; };
+  const onUp = () => {
+    if (drag.current && !drag.current.moved) onTap?.();
+    drag.current = null;
+  };
+  const onCancel = () => { drag.current = null; };
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (onTap && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onTap(); return; }
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
     takeOver();
@@ -104,7 +112,7 @@ export function Spin360({ frames, alt, className = "", children }: {
 
   return (
     <div ref={box} tabIndex={0} role="img" aria-label={`${alt}, 360° view. Drag or use the arrow keys to turn it.`}
-      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey}
+      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel} onKeyDown={onKey}
       className={`relative cursor-grab touch-pan-y select-none overflow-hidden bg-raised outline-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing ${className}`}>
       <canvas ref={canvas} className="pointer-events-none absolute inset-0 size-full" />
 
@@ -117,7 +125,7 @@ export function Spin360({ frames, alt, className = "", children }: {
       )}
 
       <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-fg backdrop-blur">
-        <Rotate3d className="size-3.5" /> 360° · Drag to turn
+        <Rotate3d className="size-3.5" /> 360° · Drag to turn{onTap ? " · Click to view" : ""}
       </span>
       {children}
     </div>

@@ -137,7 +137,7 @@ export default function CarList({ type }: { type: "sale" | "hire" }) {
                 <ButtonLink to="/sourcing"><Search className="size-4" />Find me one</ButtonLink>
               </div>
             </div>
-          ) : (
+          ) : hire ? null : (
             <CarGrid>
               {shown.map((c) => (
                 <CarCard key={c.id} car={c} to={`/${hire ? "hire" : "buy"}/${c.id}`}
