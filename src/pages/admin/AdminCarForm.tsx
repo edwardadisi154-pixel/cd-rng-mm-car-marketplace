@@ -1,0 +1,267 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { ArrowLeft, ArrowLeftRight, ImagePlus, Trash2 } from "lucide-react";
+import { supabase } from "../../lib/supabase";
+import { unwrap, useAsync } from "../../lib/useAsync";
+import type { Car, CarStatus, ListingType } from "../../lib/types";
+import { BODY_TYPES, FEATURES, FUELS, MAKES, TRANSMISSIONS } from "../../lib/options";
+import { carTitle, date, toPence, toPounds, TYPE_LABEL } from "../../lib/format";
+import { scoreTone } from "../../lib/sourcing";
+import { Badge, Button, Card, Chips, ErrorBox, Field, Input, Notice, PageHeader, Select, Spinner, Textarea } from "../../components/ui";
+
+interface Form {
+  listing_type: ListingType; status: CarStatus; seller_type: "dealer" | "private";
+  make: string; model: string; variant: string; year: string; mileage: string;
+  fuel: string; transmission: string; body_type: string; colour: string;
+  doors: string; seats: string; engine_size: string;
+  price: string; hire_daily: string; hire_weekly: string; hire_deposit: string;
+  location: string; description: string; features: string[]; photos: string[];
+}
+
+const empty: Form = {
+  listing_type: "sale", status: "available", seller_type: "dealer",
+  make: "", model: "", variant: "", year: String(new Date().getFullYear() - 3), mileage: "",
+  fuel: "", transmission: "", body_type: "", colour: "", doors: "5", seats: "5", engine_size: "",
+  price: "", hire_daily: "", hire_weekly: "", hire_deposit: "",
+  location: "", description: "", features: [], photos: [],
+};
+
+const fromCar = (c: Car): Form => ({
+  listing_type: c.listing_type, status: c.status, seller_type: c.seller_type,
+  make: c.make, model: c.model, variant: c.variant ?? "", year: String(c.year), mileage: c.mileage?.toString() ?? "",
+  fuel: c.fuel ?? "", transmission: c.transmission ?? "", body_type: c.body_type ?? "", colour: c.colour ?? "",
+  doors: c.doors?.toString() ?? "", seats: c.seats?.toString() ?? "", engine_size: c.engine_size?.toString() ?? "",
+  price: toPounds(c.price_pence), hire_daily: toPounds(c.hire_daily_pence), hire_weekly: toPounds(c.hire_weekly_pence),
+  hire_deposit: toPounds(c.hire_deposit_pence), location: c.location ?? "", description: c.description ?? "",
+  features: c.features, photos: c.photos,
+});
+
+const int = (s: string) => (s.trim() === "" ? null : Math.round(Number(s)));
+
+export default function AdminCarForm() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [f, setF] = useState<Form>(empty);
+  const [loading, setLoading] = useState(Boolean(id));
+  const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => { setF((p) => ({ ...p, [k]: v })); setSaved(false); };
+
+  useEffect(() => {
+    if (!id) return;
+    supabase.from("cars").select("*").eq("id", id).maybeSingle().then(({ data, error }) => {
+      setLoading(false);
+      if (error || !data) setError(error?.message ?? "Car not found");
+      else setF(fromCar(data as Car));
+    });
+  }, [id]);
+
+  const hire = f.listing_type === "hire";
+
+  async function upload(files: FileList | null) {
+    if (!files?.length) return;
+    setUploading(true); setError(null);
+    const urls: string[] = [];
+    for (const file of Array.from(files)) {
+      if (!file.type.startsWith("image/")) continue;
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${id ?? "new"}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from("car-photos").upload(path, file, { cacheControl: "31536000", contentType: file.type });
+      if (error) { setError(`Upload failed: ${error.message}`); break; }
+      urls.push(supabase.storage.from("car-photos").getPublicUrl(path).data.publicUrl);
+    }
+    setUploading(false);
+    if (urls.length) set("photos", [...f.photos, ...urls]);
+  }
+
+  const move = (i: number) => {
+    if (i === 0) return;
+    const p = [...f.photos];
+    [p[i - 1], p[i]] = [p[i], p[i - 1]];
+    set("photos", p);
+  };
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const price = toPence(f.price);
+    const daily = toPence(f.hire_daily);
+    if (hire && daily == null) { setError("Enter a daily hire price."); return; }
+    if (!hire && price == null) { setError("Enter a price."); return; }
+    const row = {
+      listing_type: f.listing_type, status: f.status, seller_type: f.seller_type,
+      make: f.make.trim(), model: f.model.trim(), variant: f.variant.trim() || null,
+      year: Number(f.year), mileage: int(f.mileage),
+      fuel: f.fuel || null, transmission: f.transmission || null, body_type: f.body_type || null,
+      colour: f.colour.trim() || null, doors: int(f.doors), seats: int(f.seats),
+      engine_size: f.engine_size.trim() === "" ? null : Number(f.engine_size),
+      price_pence: hire ? null : price,
+      hire_daily_pence: hire ? daily : null,
+      hire_weekly_pence: hire ? toPence(f.hire_weekly) : null,
+      hire_deposit_pence: hire ? toPence(f.hire_deposit) : null,
+      location: f.location.trim() || null, description: f.description.trim() || null,
+      features: f.features, photos: f.photos,
+    };
+    setBusy(true);
+    const res = id
+      ? await supabase.from("cars").update(row).eq("id", id).select("id").single()
+      : await supabase.from("cars").insert(row).select("id").single();
+    setBusy(false);
+    if (res.error) { setError(res.error.message); return; }
+    if (id) { setSaved(true); matches.reload(); }
+    else navigate(`/admin/cars/${(res.data as { id: string }).id}`, { replace: true });
+  }
+
+  async function remove() {
+    if (!id || !confirm("Delete this car permanently? Enquiries and bookings about it will lose their link.")) return;
+    setBusy(true);
+    const { error } = await supabase.from("cars").delete().eq("id", id);
+    setBusy(false);
+    if (error) setError(error.message); else navigate("/admin/cars");
+  }
+
+  const matches = useAsync(
+    async () => (id ? (unwrap(await supabase.rpc("car_matching_requests", { p_car: id })) as MatchRow[]) : []),
+    [id],
+  );
+
+  if (loading) return <Spinner />;
+
+  return (
+    <>
+      <Link to="/admin/cars" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-ink"><ArrowLeft className="size-4" />All cars</Link>
+      <PageHeader title={id ? carTitle({ year: Number(f.year), make: f.make, model: f.model, variant: f.variant }) : "Add a car"} />
+      <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
+        <form onSubmit={submit} className="space-y-5">
+          <Card className="space-y-4 p-5">
+            <Field label="Listing">
+              <div className="grid gap-2 sm:grid-cols-3">
+                {(Object.keys(TYPE_LABEL) as ListingType[]).map((t) => (
+                  <button key={t} type="button" onClick={() => set("listing_type", t)}
+                    className={`rounded-xl border p-3 text-left text-sm ${f.listing_type === t ? "border-ink ring-2 ring-ink" : "border-slate-300"}`}>
+                    <span className="block font-semibold">{TYPE_LABEL[t]}</span>
+                    <span className="text-slate-500">
+                      {t === "sale" ? "Public listing; also offered to sourcing customers" : t === "hire" ? "Public hire listing" : "Hidden; only shown to matching sourcing customers"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Status">
+                <Select value={f.status} onChange={(e) => set("status", e.target.value as CarStatus)}>
+                  <option value="available">Available</option><option value="reserved">Reserved</option>
+                  <option value="sold">Sold</option><option value="hidden">Hidden</option>
+                </Select>
+              </Field>
+              <Field label="Seller">
+                <Select value={f.seller_type} onChange={(e) => set("seller_type", e.target.value as "dealer" | "private")}>
+                  <option value="dealer">Dealer / our stock</option><option value="private">Private seller</option>
+                </Select>
+              </Field>
+            </div>
+          </Card>
+
+          <Card className="space-y-4 p-5">
+            <h2 className="font-bold">The car</h2>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Make">
+                <Input required list="makes" value={f.make} onChange={(e) => set("make", e.target.value)} />
+                <datalist id="makes">{MAKES.map((m) => <option key={m} value={m} />)}</datalist>
+              </Field>
+              <Field label="Model"><Input required value={f.model} onChange={(e) => set("model", e.target.value)} /></Field>
+              <Field label="Variant / trim"><Input placeholder="e.g. 1.5 TSI Life" value={f.variant} onChange={(e) => set("variant", e.target.value)} /></Field>
+              <Field label="Year"><Input required type="number" min={1950} max={2100} value={f.year} onChange={(e) => set("year", e.target.value)} /></Field>
+              <Field label="Mileage"><Input type="number" min={0} value={f.mileage} onChange={(e) => set("mileage", e.target.value)} /></Field>
+              <Field label="Engine (litres)"><Input type="number" step="0.1" min={0} value={f.engine_size} onChange={(e) => set("engine_size", e.target.value)} /></Field>
+              <Field label="Fuel"><Select value={f.fuel} onChange={(e) => set("fuel", e.target.value)}><option value="">—</option>{FUELS.map((x) => <option key={x}>{x}</option>)}</Select></Field>
+              <Field label="Gearbox"><Select value={f.transmission} onChange={(e) => set("transmission", e.target.value)}><option value="">—</option>{TRANSMISSIONS.map((x) => <option key={x}>{x}</option>)}</Select></Field>
+              <Field label="Body"><Select value={f.body_type} onChange={(e) => set("body_type", e.target.value)}><option value="">—</option>{BODY_TYPES.map((x) => <option key={x}>{x}</option>)}</Select></Field>
+              <Field label="Colour"><Input value={f.colour} onChange={(e) => set("colour", e.target.value)} /></Field>
+              <Field label="Doors"><Input type="number" min={1} max={9} value={f.doors} onChange={(e) => set("doors", e.target.value)} /></Field>
+              <Field label="Seats"><Input type="number" min={1} max={99} value={f.seats} onChange={(e) => set("seats", e.target.value)} /></Field>
+            </div>
+            <Field label="Location"><Input placeholder="Town" value={f.location} onChange={(e) => set("location", e.target.value)} /></Field>
+          </Card>
+
+          <Card className="space-y-4 p-5">
+            <h2 className="font-bold">Price</h2>
+            {hire ? (
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Field label="Per day £"><Input required inputMode="decimal" value={f.hire_daily} onChange={(e) => set("hire_daily", e.target.value)} /></Field>
+                <Field label="Per week £" hint="Optional; used for 7+ days"><Input inputMode="decimal" value={f.hire_weekly} onChange={(e) => set("hire_weekly", e.target.value)} /></Field>
+                <Field label="Deposit £"><Input inputMode="decimal" value={f.hire_deposit} onChange={(e) => set("hire_deposit", e.target.value)} /></Field>
+              </div>
+            ) : (
+              <Field label="Price £" className="sm:w-1/3"><Input required inputMode="decimal" value={f.price} onChange={(e) => set("price", e.target.value)} /></Field>
+            )}
+          </Card>
+
+          <Card className="space-y-4 p-5">
+            <h2 className="font-bold">Photos</h2>
+            <p className="text-sm text-slate-500">The first photo is the main one. Use the arrows to reorder.</p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {f.photos.map((p, i) => (
+                <div key={p} className="group relative overflow-hidden rounded-lg border border-slate-200">
+                  <img src={p} alt={`Photo ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
+                  {i === 0 && <span className="absolute left-1.5 top-1.5"><Badge tone="yellow">Main</Badge></span>}
+                  <div className="absolute bottom-1.5 right-1.5 flex gap-1">
+                    {i > 0 && <button type="button" onClick={() => move(i)} aria-label="Move earlier" className="rounded bg-white/90 p-1.5 shadow"><ArrowLeftRight className="size-3.5" /></button>}
+                    <button type="button" onClick={() => set("photos", f.photos.filter((x) => x !== p))} aria-label="Remove photo" className="rounded bg-white/90 p-1.5 text-red-600 shadow"><Trash2 className="size-3.5" /></button>
+                  </div>
+                </div>
+              ))}
+              <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-300 text-sm text-slate-500 hover:border-slate-400">
+                {uploading ? <Spinner label="Uploading…" /> : <><ImagePlus className="size-6" />Add photos</>}
+                <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
+              </label>
+            </div>
+          </Card>
+
+          <Card className="space-y-4 p-5">
+            <Field label="Description"><Textarea rows={6} value={f.description} onChange={(e) => set("description", e.target.value)} /></Field>
+            <Field label="Features" hint="These are what customers' must-have features are matched against.">
+              <Chips options={[...FEATURES, ...f.features.filter((x) => !FEATURES.includes(x))]} value={f.features} onChange={(v) => set("features", v)} />
+            </Field>
+          </Card>
+
+          {error && <ErrorBox>{error}</ErrorBox>}
+          {saved && <Notice>Saved.</Notice>}
+          <div className="flex flex-wrap justify-between gap-3">
+            {id ? <Button type="button" variant="ghost" className="text-red-700" onClick={remove}>Delete car</Button> : <span />}
+            <Button type="submit" busy={busy} disabled={uploading} className="px-8">{id ? "Save changes" : "Add car"}</Button>
+          </div>
+        </form>
+
+        {id && f.listing_type !== "hire" && (
+          <aside>
+            <Card className="p-5 xl:sticky xl:top-20">
+              <h2 className="font-bold">Matching sourcing customers</h2>
+              <p className="mt-1 text-sm text-slate-500">Active customers this car fits. It already shows in their matches; you may want to give them a call.</p>
+              {matches.loading ? <Spinner /> : (matches.data ?? []).length === 0 ? (
+                <p className="mt-4 text-sm text-slate-500">None right now.</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-slate-100">
+                  {matches.data!.map((m) => (
+                    <li key={m.request_id} className="py-2.5 text-sm">
+                      <div className="flex items-center justify-between gap-2">
+                        <Link to={`/admin/sourcing/${m.request_id}`} className="font-semibold hover:underline">{m.full_name || m.email}</Link>
+                        <Badge tone={scoreTone(m.score)}>{m.score}%</Badge>
+                      </div>
+                      <p className="text-slate-500">{[m.phone, m.email].filter(Boolean).join(" · ")}</p>
+                      <p className="text-xs text-slate-400">Access until {date(m.access_until)}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </aside>
+        )}
+      </div>
+    </>
+  );
+}
+
+interface MatchRow { request_id: string; score: number; full_name: string | null; email: string | null; phone: string | null; access_until: string }
