@@ -592,6 +592,24 @@ create policy "guidance: admin deletes" on public.guidance_requests
   for delete using (public.is_admin());
 
 -- ---------------------------------------------------------------------------
+-- Table access for the website
+-- Newer Supabase projects don't give the website's roles (anon = signed-out
+-- visitors, authenticated = signed-in users) access to new tables
+-- automatically. These grants open the door; the Row Level Security
+-- policies above still decide exactly which rows each person can see or change.
+-- ---------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
+grant select on public.settings, public.cars to anon, authenticated;
+grant insert on public.enquiries, public.hire_bookings to anon, authenticated;
+
+grant select, update on public.profiles to authenticated;
+grant update on public.settings to authenticated;
+grant insert, update, delete on public.cars to authenticated;
+grant select, update, delete on public.enquiries, public.hire_bookings to authenticated;
+grant select, insert, update, delete on public.sourcing_requests, public.guidance_requests to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- Function permissions
 -- ---------------------------------------------------------------------------
 revoke execute on function public.record_sourcing_payment(uuid, int) from public, anon;

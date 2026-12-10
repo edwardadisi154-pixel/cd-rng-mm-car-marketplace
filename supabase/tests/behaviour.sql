@@ -111,8 +111,13 @@ exception when others then
   if sqlerrm = 'SHOULD HAVE FAILED' then raise; end if;
   raise notice 'anon cannot self-confirm: OK';
 end $$;
-\echo '--- anon reads bookings (expect 0):'
-select count(*) from hire_bookings;
+do $$ declare n int; begin
+  select count(*) into n from hire_bookings;
+  if n > 0 then raise exception 'anon can read hire_bookings!'; end if;
+  raise notice 'anon cannot read hire_bookings: OK (0 rows)';
+exception when insufficient_privilege then
+  raise notice 'anon cannot read hire_bookings: OK (no access)';
+end $$;
 reset role;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a'); set role authenticated;
 update hire_bookings set status='confirmed' where name='A';
@@ -136,7 +141,12 @@ select email from profiles where id='00000000-0000-0000-0000-0000000000c1';
 -- enquiry from anon
 select pg_temp.as_user(null); set role anon;
 insert into enquiries (car_id, name, email, message) values ('11111111-0000-0000-0000-000000000001','Z','z@x.test','hi');
-\echo '--- anon reads enquiries (expect 0):'
-select count(*) from enquiries;
+do $$ declare n int; begin
+  select count(*) into n from enquiries;
+  if n > 0 then raise exception 'anon can read enquiries!'; end if;
+  raise notice 'anon cannot read enquiries: OK (0 rows)';
+exception when insufficient_privilege then
+  raise notice 'anon cannot read enquiries: OK (no access)';
+end $$;
 reset role;
 \echo ALL DONE
