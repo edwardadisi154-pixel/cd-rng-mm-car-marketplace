@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Dark, sporty theme: near-black surfaces, one neon-lime accent. */
+/* Dark, sporty theme: near-black surfaces, one electric-blue accent. */
 @theme {
   --font-sans: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
@@ -14,17 +14,17 @@
   --color-muted: #a1a1aa;
   --color-dim: #71717a;
 
-  --color-lime: #c6ff00;
-  --color-lime-soft: #d8ff57;
-  --color-lime-deep: #a3d400;
+  --color-accent: #3b82f6;
+  --color-accent-soft: #93c5fd;
+  --color-accent-deep: #2563eb;
 
-  /* Older class names kept, now pointing at the lime accent. */
-  --color-brand-50: rgb(198 255 0 / 0.05);
-  --color-brand-100: rgb(198 255 0 / 0.1);
-  --color-brand-300: #d8ff57;
-  --color-brand-400: #c6ff00;
-  --color-brand-500: #b4ec00;
-  --color-brand-600: #a3d400;
+  /* Older class names kept, now pointing at the accent. */
+  --color-brand-50: rgb(59 130 246 / 0.06);
+  --color-brand-100: rgb(59 130 246 / 0.12);
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #3b82f6;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
   --color-ink: #09090b;
 
   --animate-ticker: ticker 40s linear infinite;
@@ -36,9 +36,9 @@
 
 html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
 body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
-::selection { background: var(--color-lime); color: #000; }
+::selection { background: var(--color-accent); color: #fff; }
 
-:focus-visible { outline: 2px solid var(--color-lime); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
 /* Bold italic condensed headings, the sporty signature. */
 @utility headline {
@@ -50,14 +50,14 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
   line-height: 0.95;
 }
 
-/* A neon glow for primary actions and highlights. */
+/* A soft lift for highlighted actions (deliberately subtle, no neon). */
 @utility glow {
-  box-shadow: 0 0 0 1px rgb(198 255 0 / 0.4), 0 8px 30px -6px rgb(198 255 0 / 0.45);
+  box-shadow: 0 8px 24px -10px rgb(59 130 246 / 0.5);
 }
 
-/* Lime text with a soft halo. */
+/* No halo: headings stay crisp. Kept so the class still exists. */
 @utility text-glow {
-  text-shadow: 0 0 24px rgb(198 255 0 / 0.45);
+  text-shadow: none;
 }
 
 /* Hollow outlined lettering for hero words. */

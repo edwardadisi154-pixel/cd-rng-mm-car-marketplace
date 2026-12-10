@@ -46,7 +46,7 @@ export default function SignIn() {
 
   const tab = (m: Mode, label: string) => (
     <button type="button" onClick={() => { setMode(m); setError(null); setInfo(null); }}
-      className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider transition ${mode === m ? "bg-lime text-black" : "text-muted hover:text-fg"}`}>
+      className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider transition ${mode === m ? "bg-accent text-white" : "text-muted hover:text-fg"}`}>
       {label}
     </button>
   );

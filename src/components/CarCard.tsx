@@ -21,7 +21,7 @@ export function CarCard({ car, to, footer, badge }: { car: Car; to?: string; foo
         </div>
         <span className="absolute bottom-3 left-4 rounded bg-black/60 px-2 py-0.5 text-xs font-bold tracking-wider text-muted backdrop-blur">{car.year}</span>
         {to && (
-          <span className="absolute bottom-3 right-3 grid size-9 place-items-center rounded-full bg-lime text-black opacity-0 transition duration-300 group-hover:opacity-100">
+          <span className="absolute bottom-3 right-3 grid size-9 place-items-center rounded-full bg-accent text-white opacity-0 transition duration-300 group-hover:opacity-100">
             <ArrowUpRight className="size-5" />
           </span>
         )}
@@ -29,7 +29,7 @@ export function CarCard({ car, to, footer, badge }: { car: Car; to?: string; foo
       <div className="flex flex-1 flex-col px-4 pb-4 pt-2">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-dim">{car.make}</p>
         <h3 className="headline mt-1 text-2xl">{car.model}{car.variant && <span className="text-muted"> {car.variant}</span>}</h3>
-        <p className="headline mt-2 text-3xl text-lime">
+        <p className="headline mt-2 text-3xl text-accent">
           {isHire ? (
             <>
               {money(car.hire_daily_pence, true)}
@@ -51,7 +51,7 @@ export function CarCard({ car, to, footer, badge }: { car: Car; to?: string; foo
   );
   const cls = "group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition duration-300";
   return to ? (
-    <Link to={to} className={`${cls} hover:-translate-y-1 hover:border-lime/60 hover:shadow-[0_20px_60px_-20px_rgb(198_255_0/0.35)]`}>{body}</Link>
+    <Link to={to} className={`${cls} hover:-translate-y-1 hover:border-accent/60 hover:shadow-[0_20px_60px_-20px_rgb(59_130_246/0.35)]`}>{body}</Link>
   ) : (
     <div className={cls}>{body}</div>
   );

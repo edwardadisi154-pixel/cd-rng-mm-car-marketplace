@@ -41,14 +41,14 @@ export default function Home() {
         ) : (
           <>
             <div className="bg-grid absolute inset-0 -z-20" />
-            <div className="absolute -right-40 top-10 -z-10 size-[640px] rounded-full bg-lime/15 blur-[140px]" />
+            <div className="absolute -right-40 top-10 -z-10 size-[640px] rounded-full bg-accent/15 blur-[140px]" />
             <CarSilhouette className="absolute -right-24 bottom-6 -z-10 hidden w-[720px] text-white/[0.07] lg:block" />
           </>
         )}
         {/* speed streaks */}
         <div aria-hidden className="absolute inset-y-0 right-0 -z-10 hidden w-1/2 lg:block">
           {[18, 34, 52, 70, 84].map((t, i) => (
-            <span key={t} className="absolute right-0 h-px bg-gradient-to-l from-lime/60 to-transparent" style={{ top: `${t}%`, width: `${40 + i * 12}%` }} />
+            <span key={t} className="absolute right-0 h-px bg-gradient-to-l from-accent/60 to-transparent" style={{ top: `${t}%`, width: `${40 + i * 12}%` }} />
           ))}
         </div>
 
@@ -56,7 +56,7 @@ export default function Home() {
           <Eyebrow>Buy · Hire · Source</Eyebrow>
           <h1 className="headline mt-5 max-w-4xl text-[15vw] sm:text-8xl lg:text-9xl">
             Drive <span className="text-outline">what</span><br />
-            <span className="text-lime text-glow">you want.</span>
+            <span className="text-accent text-glow">you want.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted">
             Buy from our stock, hire by the day or week, or tell us exactly what you're after and we'll match you to it —
@@ -67,7 +67,7 @@ export default function Home() {
       </section>
 
       {/* ---------- Ticker ---------- */}
-      <div className="overflow-hidden border-b border-line bg-lime py-3 text-black" aria-hidden>
+      <div className="overflow-hidden border-b border-line bg-accent py-3 text-white" aria-hidden>
         <div className="flex w-max animate-ticker gap-10">
           {[...ticker, ...ticker].map((t, i) => (
             <span key={i} className="headline flex items-center gap-10 whitespace-nowrap text-xl">{t}<span>✦</span></span>
@@ -84,11 +84,11 @@ export default function Home() {
             { n: "03", icon: Search, title: "Source", to: "/sourcing", text: `Tell us the car you want. ${fee} gets you ${settings.sourcing_days} days of cars that fit at least ${settings.match_threshold}%.`, cta: "Find my car" },
           ].map((s) => (
             <Link key={s.n} to={s.to} className="group relative flex min-h-[320px] flex-col bg-surface p-8 transition hover:bg-raised">
-              <span className="headline text-7xl text-white/5 transition group-hover:text-lime/20">{s.n}</span>
-              <s.icon className="mt-6 size-7 text-lime" />
+              <span className="headline text-7xl text-white/5 transition group-hover:text-accent/20">{s.n}</span>
+              <s.icon className="mt-6 size-7 text-accent" />
               <h2 className="headline mt-3 text-4xl">{s.title}</h2>
               <p className="mt-3 flex-1 text-muted">{s.text}</p>
-              <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-fg group-hover:text-lime">
+              <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-fg group-hover:text-accent">
                 {s.cta} <ArrowRight className="size-4 transition group-hover:translate-x-1" />
               </span>
             </Link>
@@ -98,12 +98,12 @@ export default function Home() {
 
       {/* ---------- Sourcing pitch ---------- */}
       <section className="relative overflow-hidden border-y border-line bg-surface">
-        <div className="absolute -left-32 top-1/2 size-[480px] -translate-y-1/2 rounded-full bg-lime/10 blur-[120px]" />
+        <div className="absolute -left-32 top-1/2 size-[480px] -translate-y-1/2 rounded-full bg-accent/10 blur-[120px]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
           <div>
             <Eyebrow>Car sourcing</Eyebrow>
             <h2 className="headline mt-4 text-5xl sm:text-6xl">
-              {settings.match_threshold}% match<br /><span className="text-lime">or nothing.</span>
+              {settings.match_threshold}% match<br /><span className="text-accent">or nothing.</span>
             </h2>
             <p className="mt-5 max-w-lg text-muted">
               Every car we hold — including private sales that are never advertised — is scored against your wish list.
@@ -141,7 +141,7 @@ export default function Home() {
               <Eyebrow>Fresh in</Eyebrow>
               <h2 className="headline mt-3 text-5xl">Just arrived</h2>
             </div>
-            <Link to="/buy" className="inline-flex items-center gap-1 text-sm font-bold uppercase tracking-wider hover:text-lime">
+            <Link to="/buy" className="inline-flex items-center gap-1 text-sm font-bold uppercase tracking-wider hover:text-accent">
               All cars <ArrowUpRight className="size-4" />
             </Link>
           </div>
@@ -174,7 +174,7 @@ function QuickSearch() {
       <div className="flex gap-1 p-1" role="tablist" aria-label="What would you like to do?">
         {tabs.map(([t, l]) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`rounded-lg px-4 py-2 text-sm font-bold uppercase tracking-wider transition ${tab === t ? "bg-lime text-black" : "text-muted hover:text-fg"}`}>
+            className={`rounded-lg px-4 py-2 text-sm font-bold uppercase tracking-wider transition ${tab === t ? "bg-accent text-white" : "text-muted hover:text-fg"}`}>
             {l}
           </button>
         ))}
@@ -182,7 +182,7 @@ function QuickSearch() {
       <div className="grid gap-2 p-1 sm:grid-cols-[1fr_1fr_auto]">
         {tab !== "source" ? (
           <select value={make} onChange={(e) => setMake(e.target.value)} aria-label="Make"
-            className="rounded-xl border border-line-strong bg-bg px-4 py-3.5 text-fg focus:border-lime focus:outline-none">
+            className="rounded-xl border border-line-strong bg-bg px-4 py-3.5 text-fg focus:border-accent focus:outline-none">
             <option value="">Any make</option>
             {MAKES.map((m) => <option key={m}>{m}</option>)}
           </select>
@@ -193,9 +193,9 @@ function QuickSearch() {
           <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-dim">£</span>
           <input inputMode="numeric" value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, ""))}
             placeholder={tab === "hire" ? "Max per day" : tab === "source" ? "Your budget" : "Max price"} aria-label="Maximum price"
-            className="w-full rounded-xl border border-line-strong bg-bg py-3.5 pl-8 pr-4 text-fg placeholder:text-dim focus:border-lime focus:outline-none" />
+            className="w-full rounded-xl border border-line-strong bg-bg py-3.5 pl-8 pr-4 text-fg placeholder:text-dim focus:border-accent focus:outline-none" />
         </div>
-        <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-lime px-7 py-3.5 font-bold uppercase tracking-wider text-black transition hover:glow">
+        <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-7 py-3.5 font-bold uppercase tracking-wider text-white transition hover:glow">
           <Search className="size-4" />{tab === "source" ? "Start" : "Search"}
         </button>
       </div>

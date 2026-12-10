@@ -39,8 +39,8 @@ export default function HireDetail() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-dim">{c.year} · {c.make}</p>
             <h1 className="headline mt-1 text-5xl sm:text-6xl">{c.model}{c.variant && <span className="text-muted"> {c.variant}</span>}</h1>
             <p className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
-              <span><span className="headline text-4xl text-lime">{money(c.hire_daily_pence, true)}</span> / day</span>
-              {c.hire_weekly_pence && <span><span className="headline text-4xl text-lime">{money(c.hire_weekly_pence, true)}</span> / week</span>}
+              <span><span className="headline text-4xl text-accent">{money(c.hire_daily_pence, true)}</span> / day</span>
+              {c.hire_weekly_pence && <span><span className="headline text-4xl text-accent">{money(c.hire_weekly_pence, true)}</span> / week</span>}
             </p>
             {c.hire_deposit_pence ? <p className="mt-1 text-sm text-muted">Refundable deposit: {money(c.hire_deposit_pence, true)}</p> : null}
           </div>

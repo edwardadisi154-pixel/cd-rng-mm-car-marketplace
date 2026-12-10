@@ -18,7 +18,7 @@ export default function Sourcing() {
       <div className="grid items-start gap-10 lg:grid-cols-[1fr_380px]">
         <div>
           <Eyebrow>Car sourcing</Eyebrow>
-          <h1 className="headline mt-4 text-5xl sm:text-7xl">Tell us the car.<br /><span className="text-lime text-glow">We'll find it.</span></h1>
+          <h1 className="headline mt-4 text-5xl sm:text-7xl">Tell us the car.<br /><span className="text-accent text-glow">We'll find it.</span></h1>
           <p className="mt-4 max-w-2xl text-lg text-muted">
             Fill in your requirements once. Every car we have — our stock and private sales that are never advertised
             publicly — is scored against your list, and you only see the ones that fit at least {settings.match_threshold}%.
@@ -34,7 +34,7 @@ export default function Sourcing() {
               ["Want help buying? Ask us", "We'll guide you through every step: checks and history, negotiating the price, inspection, paperwork and collection. We quote a fixed fee first, and you decide."],
             ].map(([t, d], i) => (
               <li key={t} className="flex gap-4">
-                <span className="headline w-12 shrink-0 text-4xl text-lime">0{i + 1}</span>
+                <span className="headline w-12 shrink-0 text-4xl text-accent">0{i + 1}</span>
                 <div className="border-l border-line pl-5"><p className="text-lg font-bold">{t}</p><p className="mt-1 text-muted">{d}</p></div>
               </li>
             ))}
@@ -42,11 +42,11 @@ export default function Sourcing() {
         </div>
 
         <div className="space-y-4 lg:sticky lg:top-20">
-          <Card className="relative overflow-hidden border-lime/40 shadow-[0_30px_80px_-30px_rgb(198_255_0/0.4)]">
-            <div className="absolute -right-16 -top-16 size-48 rounded-full bg-lime/20 blur-3xl" />
+          <Card className="relative overflow-hidden border-accent/40 shadow-[0_30px_80px_-30px_rgb(59_130_246/0.4)]">
+            <div className="absolute -right-16 -top-16 size-48 rounded-full bg-accent/20 blur-3xl" />
             <div className="relative border-b border-line p-6">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-dim">Sourcing pass</p>
-              <p className="headline mt-2 text-7xl text-lime text-glow">{money(settings.sourcing_fee_pence)}</p>
+              <p className="headline mt-2 text-7xl text-accent text-glow">{money(settings.sourcing_fee_pence)}</p>
               <p className="mt-1 font-semibold text-muted">for {settings.sourcing_days} days · one-off</p>
             </div>
             <ul className="space-y-2 p-6 text-sm">
@@ -56,7 +56,7 @@ export default function Sourcing() {
                 "Includes private sales not listed publicly",
                 "New matches as cars arrive",
                 "Optional guided purchase, fixed fee",
-              ].map((f) => <li key={f} className="flex gap-2"><Check className="size-4 shrink-0 text-lime" />{f}</li>)}
+              ].map((f) => <li key={f} className="flex gap-2"><Check className="size-4 shrink-0 text-accent" />{f}</li>)}
             </ul>
             <div className="px-6 pb-6">
               <ButtonLink to={start} className="w-full py-3 text-base">Fill in my requirements</ButtonLink>

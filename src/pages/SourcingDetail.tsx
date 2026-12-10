@@ -125,7 +125,7 @@ export default function SourcingDetail() {
           <div className="space-y-5">
             <Gallery car={viewing.car} />
             <div className="flex flex-wrap items-center gap-3">
-              <p className="headline text-4xl text-lime">{money(viewing.car.price_pence, true)}</p>
+              <p className="headline text-4xl text-accent">{money(viewing.car.price_pence, true)}</p>
               <ScoreGauge score={viewing.score} />
             </div>
             <SpecTable car={viewing.car} />
@@ -159,7 +159,7 @@ function PaymentCard({ r, fee, days, instructions, renew }: { r: SourcingRequest
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <p className="text-sm text-dim">Amount</p>
-            <p className="headline text-4xl text-lime">{money(fee)}</p>
+            <p className="headline text-4xl text-accent">{money(fee)}</p>
           </div>
           <div>
             <p className="text-sm text-dim">Your payment reference</p>
@@ -169,7 +169,7 @@ function PaymentCard({ r, fee, days, instructions, renew }: { r: SourcingRequest
                 onClick={() => { void navigator.clipboard.writeText(r.payment_reference); setCopied(true); }}>
                 <Copy className="size-4" />
               </button>
-              {copied && <span className="text-xs font-medium text-lime">Copied</span>}
+              {copied && <span className="text-xs font-medium text-accent">Copied</span>}
             </p>
           </div>
         </div>

@@ -17,11 +17,11 @@ const links = [
 export function Logo() {
   return (
     <Link to="/" className="group flex items-center gap-2.5" aria-label={`${BRAND} home`}>
-      <span className="relative grid size-9 -skew-x-12 place-items-center rounded-md bg-lime transition group-hover:glow">
-        <span className="headline skew-x-12 text-xl text-black">{BRAND[0]}</span>
+      <span className="relative grid size-9 -skew-x-12 place-items-center rounded-md bg-accent transition group-hover:glow">
+        <span className="headline skew-x-12 text-xl text-white">{BRAND[0]}</span>
       </span>
       <span className="headline text-2xl tracking-tight">
-        {BRAND}<span className="text-lime">.</span>
+        {BRAND}<span className="text-accent">.</span>
       </span>
     </Link>
   );
@@ -33,7 +33,7 @@ export function Layout() {
   const [open, setOpen] = useState(false);
 
   const navCls = ({ isActive }: { isActive: boolean }) =>
-    `relative px-3 py-2 text-sm font-bold uppercase tracking-wider transition ${isActive ? "text-lime" : "text-muted hover:text-fg"}`;
+    `relative px-3 py-2 text-sm font-bold uppercase tracking-wider transition ${isActive ? "text-accent" : "text-muted hover:text-fg"}`;
 
   const account = session ? (
     <>
@@ -45,7 +45,7 @@ export function Layout() {
     </>
   ) : (
     <Link to="/signin" onClick={() => setOpen(false)}
-      className="rounded-lg border border-line-strong px-4 py-2 text-sm font-bold uppercase tracking-wider transition hover:border-lime hover:text-lime">
+      className="rounded-lg border border-line-strong px-4 py-2 text-sm font-bold uppercase tracking-wider transition hover:border-accent hover:text-accent">
       Sign in
     </Link>
   );
@@ -90,14 +90,14 @@ export function Layout() {
           </div>
           <div className="flex flex-col gap-2">
             <p className="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-dim">Explore</p>
-            <Link to="/buy" className="hover:text-lime">Cars for sale</Link>
-            <Link to="/hire" className="hover:text-lime">Cars for hire</Link>
-            <Link to="/sourcing" className="hover:text-lime">Car sourcing</Link>
+            <Link to="/buy" className="hover:text-accent">Cars for sale</Link>
+            <Link to="/hire" className="hover:text-accent">Cars for hire</Link>
+            <Link to="/sourcing" className="hover:text-accent">Car sourcing</Link>
           </div>
           <div className="flex flex-col gap-2">
             <p className="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-dim">Contact</p>
-            {settings.contact_email && <a href={`mailto:${settings.contact_email}`} className="hover:text-lime">{settings.contact_email}</a>}
-            {settings.contact_phone && <a href={`tel:${settings.contact_phone.replace(/\s/g, "")}`} className="hover:text-lime">{settings.contact_phone}</a>}
+            {settings.contact_email && <a href={`mailto:${settings.contact_email}`} className="hover:text-accent">{settings.contact_email}</a>}
+            {settings.contact_phone && <a href={`tel:${settings.contact_phone.replace(/\s/g, "")}`} className="hover:text-accent">{settings.contact_phone}</a>}
             <span className="text-dim">© {YEAR} {BRAND}</span>
           </div>
         </div>

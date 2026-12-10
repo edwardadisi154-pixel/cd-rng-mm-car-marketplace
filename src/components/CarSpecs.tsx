@@ -74,7 +74,7 @@ export function FeatureList({ features }: { features: string[] }) {
   return (
     <ul className="grid gap-2 text-sm sm:grid-cols-2">
       {features.map((f) => (
-        <li key={f} className="flex items-center gap-2"><Check className="size-4 text-lime" />{f}</li>
+        <li key={f} className="flex items-center gap-2"><Check className="size-4 text-accent" />{f}</li>
       ))}
     </ul>
   );

@@ -109,7 +109,7 @@ export default function SourcingForm() {
             <div className="flex flex-wrap gap-2">
               {makes.map((m) => (
                 <button key={m} type="button" onClick={() => setMakes(makes.filter((x) => x !== m))}
-                  className="inline-flex items-center gap-1 rounded-full bg-lime px-3.5 py-1.5 text-sm font-medium text-black" aria-label={`Remove ${m}`}>
+                  className="inline-flex items-center gap-1 rounded-full bg-accent px-3.5 py-1.5 text-sm font-medium text-white" aria-label={`Remove ${m}`}>
                   {m}<X className="size-3.5" />
                 </button>
               ))}

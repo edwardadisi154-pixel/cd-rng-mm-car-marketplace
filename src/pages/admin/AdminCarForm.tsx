@@ -140,7 +140,7 @@ export default function AdminCarForm() {
               <div className="grid gap-2 sm:grid-cols-3">
                 {(Object.keys(TYPE_LABEL) as ListingType[]).map((t) => (
                   <button key={t} type="button" onClick={() => set("listing_type", t)}
-                    className={`rounded-xl border p-3 text-left text-sm ${f.listing_type === t ? "border-lime ring-2 ring-lime" : "border-line-strong"}`}>
+                    className={`rounded-xl border p-3 text-left text-sm ${f.listing_type === t ? "border-accent ring-2 ring-accent" : "border-line-strong"}`}>
                     <span className="block font-semibold">{TYPE_LABEL[t]}</span>
                     <span className="text-dim">
                       {t === "sale" ? "Public listing; also offered to sourcing customers" : t === "hire" ? "Public hire listing" : "Hidden; only shown to matching sourcing customers"}

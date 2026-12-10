@@ -58,7 +58,7 @@ export default function AdminSourcingDetail() {
               <h2 className="text-lg font-bold">Matching cars</h2>
               <label className="flex items-center gap-3 text-sm">
                 Show from
-                <input type="range" min={40} max={100} step={5} value={cutoff} onChange={(e) => setMinScore(Number(e.target.value))} className="accent-lime" />
+                <input type="range" min={40} max={100} step={5} value={cutoff} onChange={(e) => setMinScore(Number(e.target.value))} className="accent-accent" />
                 <span className="w-10 font-semibold">{cutoff}%</span>
               </label>
             </div>

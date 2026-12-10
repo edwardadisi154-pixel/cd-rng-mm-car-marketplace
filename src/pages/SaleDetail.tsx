@@ -35,7 +35,7 @@ export default function SaleDetail() {
             </div>
             <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-dim">{c.year} · {c.make}</p>
             <h1 className="headline mt-1 text-5xl sm:text-6xl">{c.model}{c.variant && <span className="text-muted"> {c.variant}</span>}</h1>
-            <p className="headline mt-3 text-5xl text-lime text-glow">{money(c.price_pence, true)}</p>
+            <p className="headline mt-3 text-5xl text-accent text-glow">{money(c.price_pence, true)}</p>
           </div>
           <SpecTable car={c} />
           {c.description && (

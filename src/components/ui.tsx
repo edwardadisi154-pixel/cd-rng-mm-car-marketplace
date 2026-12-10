@@ -5,12 +5,12 @@ import { Loader2 } from "lucide-react";
 type Variant = "primary" | "dark" | "outline" | "ghost" | "danger" | "inverse";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-lime text-black hover:bg-lime-soft hover:glow font-bold uppercase tracking-wide",
-  dark: "bg-raised text-fg border border-line-strong hover:border-lime hover:text-lime font-bold uppercase tracking-wide",
-  outline: "border border-line-strong bg-transparent text-fg hover:border-lime hover:text-lime font-semibold",
+  primary: "bg-accent text-white hover:bg-accent-deep font-bold uppercase tracking-wide",
+  dark: "bg-raised text-fg border border-line-strong hover:border-accent hover:text-accent font-bold uppercase tracking-wide",
+  outline: "border border-line-strong bg-transparent text-fg hover:border-accent hover:text-accent font-semibold",
   ghost: "text-muted hover:bg-raised hover:text-fg font-medium",
   danger: "bg-red-600 text-white hover:bg-red-500 font-bold uppercase tracking-wide",
-  inverse: "border border-white/25 text-white hover:border-lime hover:text-lime font-bold uppercase tracking-wide",
+  inverse: "border border-white/25 text-white hover:border-accent hover:text-accent font-bold uppercase tracking-wide",
 };
 
 const base =
@@ -42,7 +42,7 @@ export function Field({ label, hint, children, className = "" }: { label: string
 }
 
 const control =
-  "w-full rounded-xl border border-line-strong bg-bg px-3.5 py-2.5 text-sm text-fg placeholder:text-dim transition focus:border-lime focus:outline-none focus:ring-2 focus:ring-lime/25";
+  "w-full rounded-xl border border-line-strong bg-bg px-3.5 py-2.5 text-sm text-fg placeholder:text-dim transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${control} ${props.className ?? ""}`} />;
@@ -69,7 +69,7 @@ export function Chips({ options, value, onChange }: { options: string[]; value: 
             aria-pressed={on}
             onClick={() => onChange(on ? value.filter((v) => v !== o) : [...value, o])}
             className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-              on ? "border-lime bg-lime text-black" : "border-line-strong bg-transparent text-muted hover:border-dim hover:text-fg"
+              on ? "border-accent bg-accent text-white" : "border-line-strong bg-transparent text-muted hover:border-dim hover:text-fg"
             }`}
           >
             {o}
@@ -82,7 +82,7 @@ export function Chips({ options, value, onChange }: { options: string[]; value: 
 
 const tones = {
   slate: "bg-white/10 text-fg",
-  green: "bg-lime text-black",
+  green: "bg-accent text-white",
   yellow: "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30",
   red: "bg-red-500/15 text-red-300 ring-1 ring-red-500/30",
   blue: "bg-sky-400/15 text-sky-300 ring-1 ring-sky-400/30",
@@ -103,7 +103,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function Spinner({ label = "Loading…" }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-2 py-16 text-dim" role="status">
-      <Loader2 className="size-5 animate-spin text-lime" /> {label}
+      <Loader2 className="size-5 animate-spin text-accent" /> {label}
     </div>
   );
 }
@@ -113,7 +113,7 @@ export function ErrorBox({ children }: { children: ReactNode }) {
 }
 
 export function Notice({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl border border-lime/30 bg-lime/10 px-4 py-3 text-sm text-lime-soft" role="status">{children}</div>;
+  return <div className="rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-accent-soft" role="status">{children}</div>;
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
@@ -127,8 +127,8 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-lime">
-      <span className="h-px w-6 bg-lime" />{children}
+    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-accent">
+      <span className="h-px w-6 bg-accent" />{children}
     </p>
   );
 }
