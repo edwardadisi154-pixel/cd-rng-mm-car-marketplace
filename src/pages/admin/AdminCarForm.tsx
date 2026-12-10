@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { ArrowLeft, ArrowLeftRight, ArrowUpDown, Box, ImagePlus, Rotate3d, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ArrowUpDown, Box, Film, ImagePlus, Rotate3d, Trash2 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { unwrap, useAsync } from "../../lib/useAsync";
 import type { Car, CarStatus, ListingType } from "../../lib/types";
@@ -9,6 +9,7 @@ import { carTitle, date, toPence, toPounds, TYPE_LABEL } from "../../lib/format"
 import { scoreTone } from "../../lib/sourcing";
 import { Spin360 } from "../../components/Spin360";
 import { CarModel } from "../../components/CarModel";
+import { SpinVideo } from "../../components/SpinVideo";
 import { Badge, Button, Card, Chips, ErrorBox, Field, Input, Notice, PageHeader, Select, Spinner, Textarea } from "../../components/ui";
 
 interface Form {
@@ -17,7 +18,7 @@ interface Form {
   fuel: string; transmission: string; body_type: string; colour: string;
   doors: string; seats: string; engine_size: string;
   price: string; hire_daily: string; hire_weekly: string; hire_deposit: string;
-  location: string; description: string; features: string[]; photos: string[]; spin_photos: string[]; model_url: string;
+  location: string; description: string; features: string[]; photos: string[]; spin_photos: string[]; model_url: string; spin_video_url: string;
 }
 
 const empty: Form = {
@@ -25,7 +26,7 @@ const empty: Form = {
   make: "", model: "", variant: "", year: String(new Date().getFullYear() - 3), mileage: "",
   fuel: "", transmission: "", body_type: "", colour: "", doors: "5", seats: "5", engine_size: "",
   price: "", hire_daily: "", hire_weekly: "", hire_deposit: "",
-  location: "", description: "", features: [], photos: [], spin_photos: [], model_url: "",
+  location: "", description: "", features: [], photos: [], spin_photos: [], model_url: "", spin_video_url: "",
 };
 
 const fromCar = (c: Car): Form => ({
@@ -35,7 +36,7 @@ const fromCar = (c: Car): Form => ({
   doors: c.doors?.toString() ?? "", seats: c.seats?.toString() ?? "", engine_size: c.engine_size?.toString() ?? "",
   price: toPounds(c.price_pence), hire_daily: toPounds(c.hire_daily_pence), hire_weekly: toPounds(c.hire_weekly_pence),
   hire_deposit: toPounds(c.hire_deposit_pence), location: c.location ?? "", description: c.description ?? "",
-  features: c.features, photos: c.photos, spin_photos: c.spin_photos ?? [], model_url: c.model_url ?? "",
+  features: c.features, photos: c.photos, spin_photos: c.spin_photos ?? [], model_url: c.model_url ?? "", spin_video_url: c.spin_video_url ?? "",
 });
 
 const int = (s: string) => (s.trim() === "" ? null : Math.round(Number(s)));
@@ -116,6 +117,24 @@ export default function AdminCarForm() {
     }
   }
 
+  // A turntable video of the car.
+  const [videoBusy, setVideoBusy] = useState(false);
+  async function uploadVideo(file: File | undefined) {
+    if (!file) return;
+    if (!file.type.startsWith("video/")) { setError("Please choose a video file (MP4 works best)."); return; }
+    if (file.size > 50 * 1024 * 1024) {
+      setError(`That video is ${Math.round(file.size / 1024 / 1024)} MB. The limit is 50 MB; trim it to one full turn or lower the resolution.`);
+      return;
+    }
+    setError(null); setVideoBusy(true);
+    const ext = file.name.split(".").pop()?.toLowerCase() || "mp4";
+    const path = `${id ?? "new"}/turntable-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+    const { error } = await supabase.storage.from("car-photos").upload(path, file, { cacheControl: "31536000", contentType: file.type });
+    setVideoBusy(false);
+    if (error) { setError(`Video upload failed: ${error.message}`); return; }
+    set("spin_video_url", supabase.storage.from("car-photos").getPublicUrl(path).data.publicUrl);
+  }
+
   // The car's own 3D model (.glb).
   const [modelBusy, setModelBusy] = useState(false);
   async function uploadModel(file: File | undefined) {
@@ -152,7 +171,7 @@ export default function AdminCarForm() {
       hire_weekly_pence: hire ? toPence(f.hire_weekly) : null,
       hire_deposit_pence: hire ? toPence(f.hire_deposit) : null,
       location: f.location.trim() || null, description: f.description.trim() || null,
-      features: f.features, photos: f.photos, spin_photos: f.spin_photos, model_url: f.model_url || null,
+      features: f.features, photos: f.photos, spin_photos: f.spin_photos, model_url: f.model_url || null, spin_video_url: f.spin_video_url || null,
     };
     setBusy(true);
     const res = id
@@ -234,6 +253,31 @@ export default function AdminCarForm() {
               <Field label="Seats"><Input type="number" min={1} max={99} value={f.seats} onChange={(e) => set("seats", e.target.value)} /></Field>
             </div>
             <Field label="Location"><Input placeholder="Town" value={f.location} onChange={(e) => set("location", e.target.value)} /></Field>
+          </Card>
+
+          <Card className="space-y-4 p-5">
+            <div>
+              <h2 className="font-bold">360° turntable video</h2>
+              <p className="mt-1 text-sm text-muted">
+                A video of the car turning round. It plays slowly on a continuous loop in the showroom / hire fleet and on the car's
+                page; clicking it opens the ad. For a smooth loop, trim it to exactly one full turn. MP4 (H.264) plays everywhere;
+                iPhone .mov files may not play in every browser. Up to 50 MB.
+              </p>
+            </div>
+            {f.spin_video_url && (
+              <>
+                <SpinVideo src={f.spin_video_url} alt="Turntable preview" className="aspect-[16/10] w-full rounded-xl" />
+                <Button type="button" variant="ghost" className="text-red-400" onClick={() => set("spin_video_url", "")}>
+                  <Trash2 className="size-4" />Remove video
+                </Button>
+              </>
+            )}
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong px-4 py-6 text-sm font-semibold text-muted hover:border-dim hover:text-fg">
+              {videoBusy ? <Spinner label="Uploading video…" /> : <><Film className="size-5" />{f.spin_video_url ? "Replace video" : "Add turntable video"}</>}
+              <input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" className="sr-only" disabled={videoBusy}
+                onChange={(e) => { void uploadVideo(e.target.files?.[0]); e.target.value = ""; }} />
+            </label>
+            {f.spin_video_url && <p className="text-xs text-dim">Remember to save the car after changing the video.</p>}
           </Card>
 
           <Card className="space-y-4 p-5">
@@ -335,7 +379,7 @@ export default function AdminCarForm() {
           {saved && <Notice>Saved.</Notice>}
           <div className="flex flex-wrap justify-between gap-3">
             {id ? <Button type="button" variant="ghost" className="text-red-400" onClick={remove}>Delete car</Button> : <span />}
-            <Button type="submit" busy={busy} disabled={uploading || modelBusy || Boolean(spinProgress)} className="px-8">{id ? "Save changes" : "Add car"}</Button>
+            <Button type="submit" busy={busy} disabled={uploading || modelBusy || videoBusy || Boolean(spinProgress)} className="px-8">{id ? "Save changes" : "Add car"}</Button>
           </div>
         </form>
 

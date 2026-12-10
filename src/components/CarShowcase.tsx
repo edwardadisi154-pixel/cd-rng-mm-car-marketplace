@@ -4,16 +4,18 @@ import type { Car } from "../lib/types";
 import { carTitle, miles } from "../lib/format";
 import { Spin360 } from "./Spin360";
 import { CarModel } from "./CarModel";
+import { SpinVideo } from "./SpinVideo";
 import { Gallery } from "./CarSpecs";
 
-type View = "3d" | "spin" | "photos";
+type View = "video" | "3d" | "spin" | "photos";
 
 /** Car page header: the car's own 3D model and/or 360° spin when we have them, plus the photo gallery. */
 export function CarShowcase({ car }: { car: Car }) {
   const views: View[] = [
+    ...(car.spin_video_url ? ["video" as const] : []),
     ...(car.model_url ? ["3d" as const] : []),
     ...(car.spin_photos?.length > 1 ? ["spin" as const] : []),
-    ...(car.photos.length > 0 || (!car.model_url && !(car.spin_photos?.length > 1)) ? ["photos" as const] : []),
+    ...(car.photos.length > 0 || (!car.spin_video_url && !car.model_url && !(car.spin_photos?.length > 1)) ? ["photos" as const] : []),
   ];
   const [view, setView] = useState<View>(views[0]);
   if (views.length === 1 && views[0] === "photos") return <Gallery car={car} />;
@@ -34,8 +36,9 @@ export function CarShowcase({ car }: { car: Car }) {
   );
 
   const LABEL: Record<View, [string, typeof Image]> = {
+    video: ["360°", Rotate3d],
     "3d": ["3D model", Box],
-    spin: ["360° view", Rotate3d],
+    spin: ["360° photos", Rotate3d],
     photos: [`Photos${car.photos.length ? ` (${car.photos.length})` : ""}`, Image],
   };
 
@@ -55,7 +58,9 @@ export function CarShowcase({ car }: { car: Car }) {
           })}
         </div>
       )}
-      {view === "3d" && car.model_url ? (
+      {view === "video" && car.spin_video_url ? (
+        <SpinVideo src={car.spin_video_url} alt={carTitle(car)} className="aspect-[16/10] rounded-2xl border border-line">{chipRow}</SpinVideo>
+      ) : view === "3d" && car.model_url ? (
         <CarModel url={car.model_url} zoom className="aspect-[16/10] rounded-2xl border border-line" fallback={<Gallery car={car} />}>
           {chipRow}
         </CarModel>

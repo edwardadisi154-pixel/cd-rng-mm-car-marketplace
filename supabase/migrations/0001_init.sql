@@ -150,6 +150,7 @@ create table if not exists public.cars (
   photos              text[] not null default '{}',  -- public URLs in the car-photos bucket
   spin_photos         text[] not null default '{}',  -- 360° spin frames, in walk-around order
   model_url           text,                          -- the car's own 3D model (.glb) in the car-photos bucket
+  spin_video_url      text,                          -- a turntable video of the car (MP4), played slowly on a loop
   created_at          timestamptz not null default now(),
   updated_at          timestamptz not null default now(),
   constraint cars_price_for_type check (
@@ -160,6 +161,7 @@ create table if not exists public.cars (
 -- Added after launch; keeps databases created by an earlier version of this script up to date.
 alter table public.cars add column if not exists spin_photos text[] not null default '{}';
 alter table public.cars add column if not exists model_url text;
+alter table public.cars add column if not exists spin_video_url text;
 create index if not exists cars_type_status_idx on public.cars (listing_type, status);
 
 create or replace function public.touch_updated_at() returns trigger language plpgsql as $$

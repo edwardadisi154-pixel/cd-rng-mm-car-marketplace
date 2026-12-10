@@ -5,9 +5,10 @@ import type { Car } from "../lib/types";
 import { carTitle, miles, money } from "../lib/format";
 import { Spin360 } from "./Spin360";
 import { CarModel } from "./CarModel";
+import { SpinVideo } from "./SpinVideo";
 import { CarPhoto } from "./CarPhoto";
 
-/** One car at a time, big: its 3D model, else its 360° spin, else its main photo, with arrows to step through the line-up and a link to its full page. */
+/** One car at a time, big: its turntable video, else its 3D model, else its 360° spin, else its main photo, with arrows to step through the line-up and a link to its full page. */
 export function Spotlight({ cars, hire }: { cars: Car[]; hire: boolean }) {
   const [i, setI] = useState(0);
   const navigate = useNavigate();
@@ -28,7 +29,9 @@ export function Spotlight({ cars, hire }: { cars: Car[]; hire: boolean }) {
 
   return (
     <div className="grid overflow-hidden rounded-3xl border border-line bg-surface lg:grid-cols-[1fr_360px]">
-      {c.model_url ? (
+      {c.spin_video_url ? (
+        <SpinVideo key={c.id} src={c.spin_video_url} alt={carTitle(c)} className="aspect-[16/10] w-full" onTap={() => navigate(to)} />
+      ) : c.model_url ? (
         <CarModel key={c.id} url={c.model_url} className="aspect-[16/10] w-full" onTap={() => navigate(to)}
           fallback={<CarPhoto src={c.photos[0]} alt={carTitle(c)} className="size-full" />} />
       ) : c.spin_photos?.length > 1 ? (
