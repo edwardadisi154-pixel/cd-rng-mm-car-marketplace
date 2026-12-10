@@ -18,6 +18,7 @@ export function CarCard({ car, to, footer, badge }: { car: Car; to?: string; foo
           {car.status === "reserved" && <Badge tone="yellow">Reserved</Badge>}
           {car.status === "sold" && <Badge tone="red">Sold</Badge>}
           {car.seller_type === "private" && <Badge>Private sale</Badge>}
+          {car.spin_photos?.length > 1 && <Badge>360°</Badge>}
         </div>
         <span className="absolute bottom-3 left-4 rounded bg-black/60 px-2 py-0.5 text-xs font-bold tracking-wider text-muted backdrop-blur">{car.year}</span>
         {to && (

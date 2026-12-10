@@ -28,6 +28,7 @@ export interface Car {
   description: string | null;
   features: string[];
   photos: string[];
+  spin_photos: string[];
   created_at: string;
   updated_at: string;
 }

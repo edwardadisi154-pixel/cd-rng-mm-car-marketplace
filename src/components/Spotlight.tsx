@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Car } from "../lib/types";
-import { miles, money } from "../lib/format";
-import { Car3DStage } from "./Car3DStage";
+import { carTitle, miles, money } from "../lib/format";
+import { Spin360 } from "./Spin360";
 import { CarPhoto } from "./CarPhoto";
 
-/** One car at a time in 3D, with arrows to step through the line-up and a link to its full page. */
+/** One car at a time, big: its 360° spin if we've shot one, otherwise its main photo, with arrows to step through the line-up and a link to its full page. */
 export function Spotlight({ cars, hire }: { cars: Car[]; hire: boolean }) {
   const [i, setI] = useState(0);
   if (cars.length === 0) return null;
@@ -26,8 +26,13 @@ export function Spotlight({ cars, hire }: { cars: Car[]; hire: boolean }) {
 
   return (
     <div className="grid overflow-hidden rounded-3xl border border-line bg-surface lg:grid-cols-[1fr_360px]">
-      <Car3DStage key={c.id} colour={c.colour} className="aspect-[16/10] w-full"
-          fallback={<CarPhoto src={c.photos[0]} alt={`${c.year} ${c.make} ${c.model}`} className="size-full" />} />
+      {c.spin_photos?.length > 1 ? (
+        <Spin360 key={c.id} frames={c.spin_photos} alt={carTitle(c)} className="aspect-[16/10] w-full" />
+      ) : (
+        <Link to={to} className="block overflow-hidden">
+          <CarPhoto src={c.photos[0]} alt={carTitle(c)} className="aspect-[16/10] w-full transition duration-500 hover:scale-105" />
+        </Link>
+      )}
 
       <div className="flex flex-col border-t border-line p-6 sm:p-8 lg:border-l lg:border-t-0">
         <p className="text-xs font-bold uppercase tracking-[0.25em] text-dim">

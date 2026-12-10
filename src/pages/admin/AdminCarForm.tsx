@@ -1,14 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { ArrowLeft, ArrowLeftRight, ImagePlus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ArrowUpDown, ImagePlus, Rotate3d, Trash2 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { unwrap, useAsync } from "../../lib/useAsync";
 import type { Car, CarStatus, ListingType } from "../../lib/types";
 import { BODY_TYPES, FEATURES, FUELS, MAKES, TRANSMISSIONS } from "../../lib/options";
 import { carTitle, date, toPence, toPounds, TYPE_LABEL } from "../../lib/format";
 import { scoreTone } from "../../lib/sourcing";
-import { COLOUR_SWATCHES, paintFor } from "../../lib/paint";
-import { Car3DStage } from "../../components/Car3DStage";
+import { Spin360 } from "../../components/Spin360";
 import { Badge, Button, Card, Chips, ErrorBox, Field, Input, Notice, PageHeader, Select, Spinner, Textarea } from "../../components/ui";
 
 interface Form {
@@ -17,7 +16,7 @@ interface Form {
   fuel: string; transmission: string; body_type: string; colour: string;
   doors: string; seats: string; engine_size: string;
   price: string; hire_daily: string; hire_weekly: string; hire_deposit: string;
-  location: string; description: string; features: string[]; photos: string[];
+  location: string; description: string; features: string[]; photos: string[]; spin_photos: string[];
 }
 
 const empty: Form = {
@@ -25,7 +24,7 @@ const empty: Form = {
   make: "", model: "", variant: "", year: String(new Date().getFullYear() - 3), mileage: "",
   fuel: "", transmission: "", body_type: "", colour: "", doors: "5", seats: "5", engine_size: "",
   price: "", hire_daily: "", hire_weekly: "", hire_deposit: "",
-  location: "", description: "", features: [], photos: [],
+  location: "", description: "", features: [], photos: [], spin_photos: [],
 };
 
 const fromCar = (c: Car): Form => ({
@@ -35,7 +34,7 @@ const fromCar = (c: Car): Form => ({
   doors: c.doors?.toString() ?? "", seats: c.seats?.toString() ?? "", engine_size: c.engine_size?.toString() ?? "",
   price: toPounds(c.price_pence), hire_daily: toPounds(c.hire_daily_pence), hire_weekly: toPounds(c.hire_weekly_pence),
   hire_deposit: toPounds(c.hire_deposit_pence), location: c.location ?? "", description: c.description ?? "",
-  features: c.features, photos: c.photos,
+  features: c.features, photos: c.photos, spin_photos: c.spin_photos ?? [],
 });
 
 const int = (s: string) => (s.trim() === "" ? null : Math.round(Number(s)));
@@ -85,6 +84,37 @@ export default function AdminCarForm() {
     set("photos", p);
   };
 
+  // 360° frames: uploaded a few at a time, kept in file-name order (the order the camera took them).
+  const [spinProgress, setSpinProgress] = useState<string | null>(null);
+  async function uploadSpin(files: FileList | null) {
+    const list = Array.from(files ?? []).filter((x) => x.type.startsWith("image/"))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    if (list.length < 2) { if (list.length) setError("A 360° spin needs at least 2 photos (ideally 24–36)."); return; }
+    setError(null);
+    const folder = `${id ?? "new"}/spin-${crypto.randomUUID().slice(0, 8)}`;
+    const urls: string[] = new Array(list.length);
+    let done = 0;
+    setSpinProgress(`Uploading 0 / ${list.length}`);
+    try {
+      for (let start = 0; start < list.length; start += 4) {
+        await Promise.all(list.slice(start, start + 4).map(async (file, k) => {
+          const i = start + k;
+          const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+          const path = `${folder}/${String(i + 1).padStart(3, "0")}.${ext}`;
+          const { error } = await supabase.storage.from("car-photos").upload(path, file, { cacheControl: "31536000", contentType: file.type });
+          if (error) throw error;
+          urls[i] = supabase.storage.from("car-photos").getPublicUrl(path).data.publicUrl;
+          setSpinProgress(`Uploading ${++done} / ${list.length}`);
+        }));
+      }
+      set("spin_photos", urls);
+    } catch (err) {
+      setError(`360° upload failed: ${(err as Error).message}`);
+    } finally {
+      setSpinProgress(null);
+    }
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -104,7 +134,7 @@ export default function AdminCarForm() {
       hire_weekly_pence: hire ? toPence(f.hire_weekly) : null,
       hire_deposit_pence: hire ? toPence(f.hire_deposit) : null,
       location: f.location.trim() || null, description: f.description.trim() || null,
-      features: f.features, photos: f.photos,
+      features: f.features, photos: f.photos, spin_photos: f.spin_photos,
     };
     setBusy(true);
     const res = id
@@ -190,17 +220,32 @@ export default function AdminCarForm() {
 
           <Card className="space-y-4 p-5">
             <div>
-              <h2 className="font-bold">3D model</h2>
-              <p className="mt-1 text-sm text-muted">Made automatically from the colour. This is how it will look on the site.</p>
+              <h2 className="font-bold">360° spin</h2>
+              <p className="mt-1 text-sm text-muted">
+                Lets customers drag to turn the real car. Walk slowly round it, keeping the same distance and height,
+                and take 24–36 photos at even steps (landscape). Then select them all here; they're put in order by file name.
+              </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {COLOUR_SWATCHES.map((c) => (
-                <button key={c} type="button" onClick={() => set("colour", c)} title={c} aria-label={c}
-                  className={`size-8 rounded-full border-2 transition ${f.colour.toLowerCase() === c.toLowerCase() ? "border-accent ring-2 ring-accent/40" : "border-line-strong hover:border-dim"}`}
-                  style={{ background: paintFor(c) }} />
-              ))}
-            </div>
-            <Car3DStage colour={f.colour} note={false} className="aspect-[16/9] w-full rounded-xl bg-bg" />
+            {f.spin_photos.length > 1 && (
+              <>
+                <Spin360 frames={f.spin_photos} alt="360° preview" className="aspect-[16/10] w-full rounded-xl" />
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="text-dim">{f.spin_photos.length} frames.</span>
+                  <Button type="button" variant="ghost" onClick={() => set("spin_photos", [...f.spin_photos].reverse())}>
+                    <ArrowUpDown className="size-4" />Turns the wrong way? Reverse
+                  </Button>
+                  <Button type="button" variant="ghost" className="text-red-400" onClick={() => set("spin_photos", [])}>
+                    <Trash2 className="size-4" />Remove 360°
+                  </Button>
+                </div>
+              </>
+            )}
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong px-4 py-6 text-sm font-semibold text-muted hover:border-dim hover:text-fg">
+              {spinProgress ? <Spinner label={spinProgress} /> : <><Rotate3d className="size-5" />{f.spin_photos.length ? "Replace 360° photos" : "Add 360° photos"}</>}
+              <input type="file" accept="image/*" multiple className="sr-only" disabled={Boolean(spinProgress)}
+                onChange={(e) => { void uploadSpin(e.target.files); e.target.value = ""; }} />
+            </label>
+            {f.spin_photos.length > 0 && <p className="text-xs text-dim">Remember to save the car after changing the 360°.</p>}
           </Card>
 
           <Card className="space-y-4 p-5">
@@ -248,7 +293,7 @@ export default function AdminCarForm() {
           {saved && <Notice>Saved.</Notice>}
           <div className="flex flex-wrap justify-between gap-3">
             {id ? <Button type="button" variant="ghost" className="text-red-400" onClick={remove}>Delete car</Button> : <span />}
-            <Button type="submit" busy={busy} disabled={uploading} className="px-8">{id ? "Save changes" : "Add car"}</Button>
+            <Button type="submit" busy={busy} disabled={uploading || Boolean(spinProgress)} className="px-8">{id ? "Save changes" : "Add car"}</Button>
           </div>
         </form>
 
