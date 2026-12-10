@@ -1,26 +1,37 @@
 -- Car marketplace: cars for sale, cars for hire, and a paid car-sourcing service.
--- Run this whole file once in the Supabase SQL Editor of a new project.
+-- Paste this whole file into the Supabase SQL Editor and press Run.
+-- It is safe to run again (e.g. after an error part-way): it skips what
+-- already exists and never deletes data.
 --
 -- Money is stored in pence (integers), never as floating-point pounds.
 -- Access is enforced here with Row Level Security, not only hidden in the UI.
 
-create extension if not exists btree_gist;
+create extension if not exists btree_gist with schema extensions;
 
 -- ---------------------------------------------------------------------------
 -- Types
 -- ---------------------------------------------------------------------------
-create type public.app_role as enum ('customer', 'admin');
+do $$ begin
+  create type public.app_role as enum ('customer', 'admin');
+exception when duplicate_object then null;
+end $$;
 -- sale     : shown publicly under "Cars for sale", and used for sourcing matches
 -- hire     : shown publicly under "Cars for hire"
 -- sourcing : never shown publicly; only offered to paying sourcing customers
 --            whose requirements it matches (e.g. a car being sold privately)
-create type public.listing_type as enum ('sale', 'hire', 'sourcing');
-create type public.car_status as enum ('available', 'reserved', 'sold', 'hidden');
+do $$ begin
+  create type public.listing_type as enum ('sale', 'hire', 'sourcing');
+exception when duplicate_object then null;
+end $$;
+do $$ begin
+  create type public.car_status as enum ('available', 'reserved', 'sold', 'hidden');
+exception when duplicate_object then null;
+end $$;
 
 -- ---------------------------------------------------------------------------
 -- Profiles & roles
 -- ---------------------------------------------------------------------------
-create table public.profiles (
+create table if not exists public.profiles (
   id         uuid primary key references auth.users on delete cascade,
   email      text,
   full_name  text,
@@ -29,7 +40,7 @@ create table public.profiles (
   created_at timestamptz not null default now()
 );
 
-create function public.handle_new_user() returns trigger
+create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   insert into public.profiles (id, email, full_name, phone)
@@ -37,11 +48,12 @@ begin
   return new;
 end $$;
 
+drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
-create function public.is_admin() returns boolean
+create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
 $$;
@@ -49,7 +61,7 @@ $$;
 -- Through the API, only an admin can change anyone's role, and nobody edits
 -- the email directly (it follows the login, via sync_profile_email below).
 -- Not security definer, so current_user is the API caller's role.
-create function public.protect_profile_role() returns trigger
+create or replace function public.protect_profile_role() returns trigger
 language plpgsql set search_path = public as $$
 begin
   if current_user in ('anon', 'authenticated') then
@@ -61,31 +73,35 @@ begin
   return new;
 end $$;
 
-create function public.sync_profile_email() returns trigger
+create or replace function public.sync_profile_email() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   update public.profiles set email = new.email where id = new.id;
   return new;
 end $$;
 
+drop trigger if exists on_auth_user_email_changed on auth.users;
 create trigger on_auth_user_email_changed
   after update of email on auth.users
   for each row execute function public.sync_profile_email();
 
+drop trigger if exists profiles_protect_role on public.profiles;
 create trigger profiles_protect_role
   before update on public.profiles
   for each row execute function public.protect_profile_role();
 
 alter table public.profiles enable row level security;
+drop policy if exists "profiles: read own, admin reads all" on public.profiles;
 create policy "profiles: read own, admin reads all" on public.profiles
   for select using (id = auth.uid() or public.is_admin());
+drop policy if exists "profiles: update own, admin updates all" on public.profiles;
 create policy "profiles: update own, admin updates all" on public.profiles
   for update using (id = auth.uid() or public.is_admin());
 
 -- ---------------------------------------------------------------------------
 -- Settings (one row) — fees, access period, match threshold, contact details
 -- ---------------------------------------------------------------------------
-create table public.settings (
+create table if not exists public.settings (
   id                    int primary key default 1 check (id = 1),
   sourcing_fee_pence    int  not null default 599 check (sourcing_fee_pence >= 0),
   sourcing_days         int  not null default 30  check (sourcing_days > 0),
@@ -96,16 +112,18 @@ create table public.settings (
   contact_phone         text,
   updated_at            timestamptz not null default now()
 );
-insert into public.settings default values;
+insert into public.settings default values on conflict (id) do nothing;
 
 alter table public.settings enable row level security;
+drop policy if exists "settings: anyone reads" on public.settings;
 create policy "settings: anyone reads" on public.settings for select using (true);
+drop policy if exists "settings: admin updates" on public.settings;
 create policy "settings: admin updates" on public.settings for update using (public.is_admin());
 
 -- ---------------------------------------------------------------------------
 -- Cars
 -- ---------------------------------------------------------------------------
-create table public.cars (
+create table if not exists public.cars (
   id                  uuid primary key default gen_random_uuid(),
   listing_type        public.listing_type not null,
   status              public.car_status   not null default 'available',
@@ -137,11 +155,12 @@ create table public.cars (
     or (listing_type <> 'hire' and price_pence is not null)
   )
 );
-create index cars_type_status_idx on public.cars (listing_type, status);
+create index if not exists cars_type_status_idx on public.cars (listing_type, status);
 
-create function public.touch_updated_at() returns trigger language plpgsql as $$
+create or replace function public.touch_updated_at() returns trigger language plpgsql as $$
 begin new.updated_at := now(); return new; end $$;
 
+drop trigger if exists cars_touch on public.cars;
 create trigger cars_touch before update on public.cars
   for each row execute function public.touch_updated_at();
 
@@ -149,26 +168,33 @@ alter table public.cars enable row level security;
 -- The public sees sale and hire listings that aren't hidden. Sourcing-only cars
 -- are never readable directly: customers only receive them through
 -- request_matches(), and only when they match well enough.
+drop policy if exists "cars: public reads sale & hire" on public.cars;
 create policy "cars: public reads sale & hire" on public.cars
   for select using ((listing_type in ('sale', 'hire') and status <> 'hidden') or public.is_admin());
+drop policy if exists "cars: admin inserts" on public.cars;
 create policy "cars: admin inserts" on public.cars for insert with check (public.is_admin());
+drop policy if exists "cars: admin updates" on public.cars;
 create policy "cars: admin updates" on public.cars for update using (public.is_admin());
+drop policy if exists "cars: admin deletes" on public.cars;
 create policy "cars: admin deletes" on public.cars for delete using (public.is_admin());
 
 -- Photos: public bucket, admin-only writes.
 insert into storage.buckets (id, name, public) values ('car-photos', 'car-photos', true)
   on conflict (id) do nothing;
+drop policy if exists "car-photos: admin inserts" on storage.objects;
 create policy "car-photos: admin inserts" on storage.objects
   for insert with check (bucket_id = 'car-photos' and public.is_admin());
+drop policy if exists "car-photos: admin updates" on storage.objects;
 create policy "car-photos: admin updates" on storage.objects
   for update using (bucket_id = 'car-photos' and public.is_admin());
+drop policy if exists "car-photos: admin deletes" on storage.objects;
 create policy "car-photos: admin deletes" on storage.objects
   for delete using (bucket_id = 'car-photos' and public.is_admin());
 
 -- ---------------------------------------------------------------------------
 -- Enquiries about cars for sale (anyone can send one, signed in or not)
 -- ---------------------------------------------------------------------------
-create table public.enquiries (
+create table if not exists public.enquiries (
   id         uuid primary key default gen_random_uuid(),
   car_id     uuid references public.cars on delete set null,
   name       text not null check (length(name) between 1 and 200),
@@ -180,16 +206,20 @@ create table public.enquiries (
 );
 
 alter table public.enquiries enable row level security;
+drop policy if exists "enquiries: anyone sends" on public.enquiries;
 create policy "enquiries: anyone sends" on public.enquiries
   for insert with check (status = 'new');
+drop policy if exists "enquiries: admin reads" on public.enquiries;
 create policy "enquiries: admin reads" on public.enquiries for select using (public.is_admin());
+drop policy if exists "enquiries: admin updates" on public.enquiries;
 create policy "enquiries: admin updates" on public.enquiries for update using (public.is_admin());
+drop policy if exists "enquiries: admin deletes" on public.enquiries;
 create policy "enquiries: admin deletes" on public.enquiries for delete using (public.is_admin());
 
 -- ---------------------------------------------------------------------------
 -- Hire booking requests
 -- ---------------------------------------------------------------------------
-create table public.hire_bookings (
+create table if not exists public.hire_bookings (
   id          uuid primary key default gen_random_uuid(),
   car_id      uuid not null references public.cars on delete cascade,
   name        text not null check (length(name) between 1 and 200),
@@ -211,14 +241,18 @@ create table public.hire_bookings (
 );
 
 alter table public.hire_bookings enable row level security;
+drop policy if exists "hire: anyone requests" on public.hire_bookings;
 create policy "hire: anyone requests" on public.hire_bookings
   for insert with check (status = 'requested' and start_date >= current_date);
+drop policy if exists "hire: admin reads" on public.hire_bookings;
 create policy "hire: admin reads" on public.hire_bookings for select using (public.is_admin());
+drop policy if exists "hire: admin updates" on public.hire_bookings;
 create policy "hire: admin updates" on public.hire_bookings for update using (public.is_admin());
+drop policy if exists "hire: admin deletes" on public.hire_bookings;
 create policy "hire: admin deletes" on public.hire_bookings for delete using (public.is_admin());
 
 -- Dates a hire car is already booked (no customer details exposed).
-create function public.hire_booked_dates(p_car uuid)
+create or replace function public.hire_booked_dates(p_car uuid)
 returns table (start_date date, end_date date)
 language sql stable security definer set search_path = public as $$
   select b.start_date, b.end_date
@@ -230,7 +264,7 @@ $$;
 -- ---------------------------------------------------------------------------
 -- Car sourcing: a customer's requirements, paid access period
 -- ---------------------------------------------------------------------------
-create table public.sourcing_requests (
+create table if not exists public.sourcing_requests (
   id                  uuid primary key default gen_random_uuid(),
   user_id             uuid not null default auth.uid() references public.profiles on delete cascade,
   budget_min_pence    int check (budget_min_pence >= 0),
@@ -255,14 +289,15 @@ create table public.sourcing_requests (
   updated_at          timestamptz not null default now(),
   check (budget_min_pence is null or budget_min_pence <= budget_max_pence)
 );
-create index sourcing_requests_user_idx on public.sourcing_requests (user_id);
+create index if not exists sourcing_requests_user_idx on public.sourcing_requests (user_id);
 
+drop trigger if exists sourcing_touch on public.sourcing_requests;
 create trigger sourcing_touch before update on public.sourcing_requests
   for each row execute function public.touch_updated_at();
 
 -- Customers can edit their requirements, but only an admin can record a
 -- payment or change the access period.
-create function public.protect_sourcing_payment() returns trigger
+create or replace function public.protect_sourcing_payment() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if public.is_admin() then return new; end if;
@@ -282,23 +317,28 @@ begin
   return new;
 end $$;
 
+drop trigger if exists sourcing_protect_payment on public.sourcing_requests;
 create trigger sourcing_protect_payment
   before insert or update on public.sourcing_requests
   for each row execute function public.protect_sourcing_payment();
 
 alter table public.sourcing_requests enable row level security;
+drop policy if exists "sourcing: own or admin reads" on public.sourcing_requests;
 create policy "sourcing: own or admin reads" on public.sourcing_requests
   for select using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "sourcing: signed-in user creates own" on public.sourcing_requests;
 create policy "sourcing: signed-in user creates own" on public.sourcing_requests
   for insert with check (auth.uid() is not null and user_id = auth.uid());
+drop policy if exists "sourcing: own or admin updates" on public.sourcing_requests;
 create policy "sourcing: own or admin updates" on public.sourcing_requests
   for update using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "sourcing: admin deletes" on public.sourcing_requests;
 create policy "sourcing: admin deletes" on public.sourcing_requests
   for delete using (public.is_admin());
 
 -- Admin records a payment: access runs for settings.sourcing_days from now,
 -- or is extended from the current end date if still active.
-create function public.record_sourcing_payment(p_request uuid, p_amount_pence int default null)
+create or replace function public.record_sourcing_payment(p_request uuid, p_amount_pence int default null)
 returns public.sourcing_requests
 language plpgsql security definer set search_path = public as $$
 declare
@@ -336,7 +376,7 @@ end $$;
 --   seats          5
 --   features       5   share of must-have features the car has
 -- ---------------------------------------------------------------------------
-create function public.match_score(c public.cars, r public.sourcing_requests) returns int
+create or replace function public.match_score(c public.cars, r public.sourcing_requests) returns int
 language plpgsql stable set search_path = public as $$
 declare
   earned   numeric := 0;
@@ -424,7 +464,7 @@ end $$;
 -- Customers: only their own request, only while access is paid up, and only
 --   cars at or above the match threshold (80% by default).
 -- Admins: any request, with an optional lower cut-off to see near-misses.
-create function public.request_matches(p_request uuid, p_min_score int default null)
+create or replace function public.request_matches(p_request uuid, p_min_score int default null)
 returns table (score int, car jsonb)
 language plpgsql stable security definer set search_path = public as $$
 declare
@@ -454,7 +494,7 @@ begin
 end $$;
 
 -- Active sourcing customers a car matches (admin), so you can tell them about it.
-create function public.car_matching_requests(p_car uuid)
+create or replace function public.car_matching_requests(p_car uuid)
 returns table (request_id uuid, score int, full_name text, email text, phone text, access_until timestamptz)
 language sql stable security definer set search_path = public as $$
   select r.id, public.match_score(c, r), p.full_name, p.email, p.phone, r.access_until
@@ -469,7 +509,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- How many cars currently match each request (for the admin list).
-create function public.request_match_counts()
+create or replace function public.request_match_counts()
 returns table (request_id uuid, matches int)
 language sql stable security definer set search_path = public as $$
   select r.id, count(c.id)::int
@@ -484,7 +524,7 @@ $$;
 -- ---------------------------------------------------------------------------
 -- Guided purchase: customer asks for help buying a car; admin quotes a fee
 -- ---------------------------------------------------------------------------
-create table public.guidance_requests (
+create table if not exists public.guidance_requests (
   id                   uuid primary key default gen_random_uuid(),
   user_id              uuid not null default auth.uid() references public.profiles on delete cascade,
   sourcing_request_id  uuid references public.sourcing_requests on delete set null,
@@ -499,11 +539,12 @@ create table public.guidance_requests (
   updated_at           timestamptz not null default now()
 );
 
+drop trigger if exists guidance_touch on public.guidance_requests;
 create trigger guidance_touch before update on public.guidance_requests
   for each row execute function public.touch_updated_at();
 
 -- Customers may only accept a quote or cancel; everything else is the admin's.
-create function public.protect_guidance() returns trigger
+create or replace function public.protect_guidance() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if public.is_admin() then return new; end if;
@@ -531,17 +572,22 @@ begin
   return new;
 end $$;
 
+drop trigger if exists guidance_protect on public.guidance_requests;
 create trigger guidance_protect
   before insert or update on public.guidance_requests
   for each row execute function public.protect_guidance();
 
 alter table public.guidance_requests enable row level security;
+drop policy if exists "guidance: own or admin reads" on public.guidance_requests;
 create policy "guidance: own or admin reads" on public.guidance_requests
   for select using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "guidance: signed-in user creates own" on public.guidance_requests;
 create policy "guidance: signed-in user creates own" on public.guidance_requests
   for insert with check (auth.uid() is not null and user_id = auth.uid());
+drop policy if exists "guidance: own or admin updates" on public.guidance_requests;
 create policy "guidance: own or admin updates" on public.guidance_requests
   for update using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "guidance: admin deletes" on public.guidance_requests;
 create policy "guidance: admin deletes" on public.guidance_requests
   for delete using (public.is_admin());
 
