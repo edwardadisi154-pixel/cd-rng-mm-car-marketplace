@@ -5,7 +5,8 @@ import { supabase } from "../lib/supabase";
 import { useCar } from "../lib/useCar";
 import { useAuth } from "../lib/auth";
 import { carTitle, money } from "../lib/format";
-import { FeatureList, Gallery, SpecTable } from "../components/CarSpecs";
+import { FeatureList, SpecTable } from "../components/CarSpecs";
+import { CarShowcase } from "../components/CarShowcase";
 import { Badge, Button, ButtonLink, Card, ErrorBox, Field, Input, Notice, Spinner, Textarea } from "../components/ui";
 import { Container } from "../components/Layout";
 import NotFound from "./NotFound";
@@ -26,7 +27,7 @@ export default function SaleDetail() {
       </Link>
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
-          <Gallery car={c} />
+          <CarShowcase car={c} />
           <div>
             <div className="flex flex-wrap items-center gap-2">
               {c.status === "reserved" && <Badge tone="yellow">Reserved</Badge>}

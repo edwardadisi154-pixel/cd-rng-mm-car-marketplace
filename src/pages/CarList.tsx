@@ -7,6 +7,7 @@ import type { Car } from "../lib/types";
 import { money } from "../lib/format";
 import { useSettings } from "../lib/settings";
 import { CarCard, CarGrid } from "../components/CarCard";
+import { Spotlight } from "../components/Spotlight";
 import { ButtonLink, ErrorBox, Eyebrow, Spinner } from "../components/ui";
 import { Container } from "../components/Layout";
 
@@ -65,7 +66,6 @@ export default function CarList({ type }: { type: "sale" | "hire" }) {
     <>
       {/* ---------- Intro ---------- */}
       <section className="relative isolate overflow-hidden border-b border-line">
-        <div className="bg-grid absolute inset-0 -z-10" />
         <div className="absolute -right-40 -top-40 -z-10 size-[520px] rounded-full bg-accent/10 blur-[140px]" />
         <div className="mx-auto max-w-7xl px-4 pb-10 pt-14 sm:px-6 sm:pt-20">
           <Eyebrow>{hire ? "Hire" : "Buy"}</Eyebrow>
@@ -108,6 +108,12 @@ export default function CarList({ type }: { type: "sale" | "hire" }) {
       </section>
 
       <Container>
+        {!cars.loading && shown.length > 0 && (
+          <div className="mb-14">
+            <Spotlight cars={shown} hire={hire} />
+          </div>
+        )}
+
         {narrowed && (
           <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-dim">Showing</span>

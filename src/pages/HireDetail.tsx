@@ -7,7 +7,8 @@ import { useAuth } from "../lib/auth";
 import { unwrap, useAsync } from "../lib/useAsync";
 import type { Car } from "../lib/types";
 import { date, hireDays, hireEstimate, money, todayISO } from "../lib/format";
-import { FeatureList, Gallery, SpecTable } from "../components/CarSpecs";
+import { FeatureList, SpecTable } from "../components/CarSpecs";
+import { CarShowcase } from "../components/CarShowcase";
 import { Button, Card, ErrorBox, Field, Input, Notice, Spinner, Textarea } from "../components/ui";
 import { Container } from "../components/Layout";
 import NotFound from "./NotFound";
@@ -34,7 +35,7 @@ export default function HireDetail() {
       </Link>
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
-          <Gallery car={c} />
+          <CarShowcase car={c} />
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-dim">{c.year} · {c.make}</p>
             <h1 className="headline mt-1 text-5xl sm:text-6xl">{c.model}{c.variant && <span className="text-muted"> {c.variant}</span>}</h1>
